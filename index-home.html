@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talentnet — Vietnam's Total HR Solutions</title>
+  <meta name="description" content="Talentnet: Vietnam's leading total HR solutions company. Strategy-led HR bundles for FDI, MNC, and Vietnamese enterprises." />
+
+  <!-- React + ReactDOM -->
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <!-- Babel standalone (JSX transpiler) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: #FAF6F0; -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f0ebe4; }
+    ::-webkit-scrollbar-thumb { background: #c8b8a8; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+
+
+/* ─── FONTS ─────────────────────────────────────────────────────────────────── */
+const GlobalStyles = () => (
+  <style>{`
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #FAF6F0; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f0ebe4; }
+    ::-webkit-scrollbar-thumb { background: #c8b8a8; border-radius: 3px; }
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+    @keyframes slideDown{ from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideUp  { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes slideRight { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes dot1 { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+    @keyframes dot2 { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+    @keyframes dot3 { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+  `}</style>
+);
+
+/* ─── BRAND TOKENS ───────────────────────────────────────────────────────────── */
+const B = {
+  orange:      "#E8531A",
+  orangeHover: "#CF4714",
+  orangeLight: "#FFF0EA",
+  orangeMid:   "#F5A07A",
+  navy:        "#1B2B5E",
+  navyLight:   "#2D4080",
+  cream:       "#FAF6F0",
+  creamMid:    "#F2EBE2",
+  white:       "#FFFFFF",
+  text:        "#1C1C1C",
+  textMid:     "#555555",
+  textDim:     "#8A8A8A",
+  border:      "#E4D9CE",
+  borderLight: "#F0E8DF",
+  shadow:      "0 2px 12px rgba(0,0,0,0.08)",
+  shadowMd:    "0 4px 24px rgba(0,0,0,0.10)",
+  shadowLg:    "0 8px 40px rgba(0,0,0,0.12)",
+  serif:       "'Cormorant Garamond', Georgia, serif",
+  sans:        "'Plus Jakarta Sans', system-ui, sans-serif",
+};
+
+/* ─── ICONS (clean SVG, no emoji) ───────────────────────────────────────────── */
+const Icon = ({ name, size = 18, color = "currentColor" }) => {
+  const paths = {
+    entry:     <><circle cx="12" cy="12" r="9" strokeWidth="1.5" stroke={color} fill="none"/><path d="M8 12h8M14 9l3 3-3 3" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    scale:     <><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><polyline points="16 7 22 7 22 13" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    ops:       <><rect x="3" y="3" width="7" height="7" rx="1" stroke={color} strokeWidth="1.5" fill="none"/><rect x="14" y="3" width="7" height="7" rx="1" stroke={color} strokeWidth="1.5" fill="none"/><rect x="3" y="14" width="7" height="7" rx="1" stroke={color} strokeWidth="1.5" fill="none"/><rect x="14" y="14" width="7" height="7" rx="1" stroke={color} strokeWidth="1.5" fill="none"/></>,
+    rewards:   <><circle cx="12" cy="8" r="6" stroke={color} strokeWidth="1.5" fill="none"/><path d="M8.21 13.89L7 23l5-3 5 3-1.21-9.12" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    leadership:<><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/><circle cx="9" cy="7" r="4" stroke={color} strokeWidth="1.5" fill="none"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/></>,
+    transition:<><path d="M3 12a9 9 0 009 9 9.75 9.75 0 006.74-2.74" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/><path d="M21 3v6h-6" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><path d="M21 12a9 9 0 01-9-9 9.75 9.75 0 00-6.74 2.74" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/></>,
+    check:     <><polyline points="20 6 9 17 4 12" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    arrow:     <><line x1="5" y1="12" x2="19" y2="12" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><polyline points="12 5 19 12 12 19" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    chevron:   <><polyline points="6 9 12 15 18 9" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    chat:      <><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    close:     <><line x1="18" y1="6" x2="6" y2="18" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><line x1="6" y1="6" x2="18" y2="18" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></>,
+    download:  <><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/><polyline points="7 10 12 15 17 10" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><line x1="12" y1="15" x2="12" y2="3" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></>,
+    lock:      <><rect x="5" y="11" width="14" height="11" rx="2" stroke={color} strokeWidth="1.5" fill="none"/><path d="M7 11V7a5 5 0 0110 0v4" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/></>,
+    mail:      <><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke={color} strokeWidth="1.5" fill="none"/><polyline points="22 6 12 13 2 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/></>,
+    phone:     <><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.12 1.18 2 2 0 012.11 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke={color} strokeWidth="1.5" fill="none"/></>,
+    building:  <><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><polyline points="9 22 9 12 15 12 15 22" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    map:       <><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><line x1="8" y1="2" x2="8" y2="18" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><line x1="16" y1="6" x2="16" y2="22" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></>,
+    star:      <><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/></>,
+    search:    <><circle cx="11" cy="11" r="8" stroke={color} strokeWidth="1.5" fill="none"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></>,
+    menu:      <><line x1="3" y1="6" x2="21" y2="6" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><line x1="3" y1="12" x2="21" y2="12" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><line x1="3" y1="18" x2="21" y2="18" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></>,
+    user:      <><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke={color} strokeWidth="1.5" strokeLinecap="round" fill="none"/><circle cx="12" cy="7" r="4" stroke={color} strokeWidth="1.5" fill="none"/></>,
+    news:      <><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 01-2 2zm0 0a2 2 0 01-2-2v-9c0-1.1.9-2 2-2h2" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none"/><line x1="13" y1="8" x2="17" y2="8" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><line x1="13" y1="12" x2="17" y2="12" stroke={color} strokeWidth="1.5" strokeLinecap="round"/><line x1="13" y1="16" x2="17" y2="16" stroke={color} strokeWidth="1.5" strokeLinecap="round"/></>,
+  };
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{ display:"inline-block", flexShrink:0 }}>
+      {paths[name] || paths.arrow}
+    </svg>
+  );
+};
+
+/* ─── DATA ──────────────────────────────────────────────────────────────────── */
+const SEGMENTS = {
+  fdi:   { id:"fdi",   label:"FDI",       full:"Foreign Direct Investment", color:"#1B7E9A",
+    hero:"Set up in Vietnam fast — and stay compliant from Day 1",
+    sub:"For companies entering Vietnam: we handle the regulatory maze so you can focus on building your business.",
+    cta:"Explore Market Entry", cta2:"Download Compliance Guide", bundle:"market-entry",
+    stat:"850+ FDI companies onboarded", accent:"#1B7E9A" },
+  mnc:   { id:"mnc",   label:"MNC",       full:"Multinational Corporation",  color:"#1B2B5E",
+    hero:"Global standards. Local workforce intelligence. Zero surprises.",
+    sub:"For regional HR leaders managing Vietnam operations: Mercer-grade data, compliant payroll, and leadership pipelines.",
+    cta:"See HR Operations Bundles", cta2:"Access Mercer 2026 Data", bundle:"hr-ops",
+    stat:"Vietnam's only official Mercer partner", accent:"#1B2B5E" },
+  local: { id:"local", label:"Vietnamese Enterprise", full:"Big Local Company", color:B.orange,
+    hero:"Scale your people operations — without scaling your HR headcount.",
+    sub:"For fast-growing Vietnamese companies: workforce solutions that keep pace with your ambition.",
+    cta:"See Workforce Scale-Up", cta2:"Calculate HR Cost Efficiency", bundle:"scale-up",
+    stat:"300+ Vietnamese enterprises scaling with us", accent:B.orange },
+};
+
+const PROBLEMS = [
+  { id:"enter",      icon:"entry",      title:"Enter Vietnam Compliantly",       sub:"Legal entity, labor compliance, compliant HR setup",  bundle:"market-entry", col:"#1B7E9A" },
+  { id:"scale",      icon:"scale",      title:"Scale My Workforce Quickly",      sub:"RPO, staffing, mass recruitment at speed",             bundle:"scale-up",     col:B.orange },
+  { id:"run",        icon:"ops",        title:"Run HR Without the Headcount",    sub:"Full HR outsourcing and payroll management",           bundle:"hr-ops",       col:B.navy },
+  { id:"pay",        icon:"rewards",    title:"Pay Competitively & Retain",      sub:"Mercer benchmarks, compensation design, PMS",          bundle:"total-rewards", col:"#2A7A5A" },
+  { id:"develop",    icon:"leadership", title:"Develop Leaders for Tomorrow",    sub:"Executive search, academy, hi-potential programs",     bundle:"leadership",   col:"#6B3FA0" },
+  { id:"transition", icon:"transition", title:"Manage Workforce Transitions",    sub:"Downsizing advisory, outplacement, risk management",   bundle:"transition",   col:"#B05020" },
+];
+
+const BUNDLES = {
+  "market-entry":  { id:"market-entry",  name:"Vietnam Market Entry",           seg:["fdi"],
+    tagline:"Complete compliant setup for companies entering Vietnam",
+    color:"#1B7E9A", lightColor:"#EBF6FA",
+    services:["corporate-services","hr-compliance","payroll","peo"],
+    outcomes:["Average setup: 38 days vs. 4-month industry average","98% compliance record across 850+ FDI onboardings","Zero regulatory penalties for clients since 2018"],
+    caseStudy:{ co:"Japanese electronics manufacturer", size:"280 employees", result:"Compliant Vietnam entity operational in 38 days" } },
+  "scale-up":      { id:"scale-up",      name:"Workforce Scale-Up",             seg:["fdi","local"],
+    tagline:"Hire fast, hire right — at any scale",
+    color:B.orange, lightColor:B.orangeLight,
+    services:["recruitment","staffing","mass-rec","hr-outsourcing"],
+    outcomes:["Fill critical roles 2.3× faster than in-house","96% offer acceptance rate on RPO mandates","Scaled 3 companies from 200 to 1,200 staff in 18 months"],
+    caseStudy:{ co:"Vietnamese tech unicorn", size:"1,200+ hires", result:"Scaled engineering & ops team in 14 months" } },
+  "hr-ops":        { id:"hr-ops",        name:"HR Operations Engine",           seg:["mnc","fdi"],
+    tagline:"Full HR function — without the full HR headcount",
+    color:B.navy, lightColor:"#EEF1F8",
+    services:["hr-outsourcing","payroll","dohr","hr-compliance"],
+    outcomes:["40% reduction in HR admin cost on average","99.8% payroll accuracy across multi-entity clients","Real-time analytics via DoHR dashboard"],
+    caseStudy:{ co:"Regional MNC shared services hub", size:"4 Vietnam entities", result:"Consolidated HR ops, 40% cost reduction in Year 1" } },
+  "total-rewards": { id:"total-rewards", name:"Total Rewards & Performance",    seg:["mnc","fdi","local"],
+    tagline:"Pay right. Perform better. Retain longer.",
+    color:"#2A7A5A", lightColor:"#EAF5F0",
+    services:["mercer-survey","compensation","pms","job-arch"],
+    outcomes:["Mercer Vietnam data: 500+ companies benchmarked","+8.4% salary inflation tracked ahead of market","PMS redesigns improve engagement scores by 31% avg"],
+    caseStudy:{ co:"Vietnamese bank (pre-IPO)", size:"3,400 employees", result:"Job architecture redesign completed in 4 months" } },
+  "leadership":    { id:"leadership",    name:"Leadership & Future Talent",     seg:["mnc","local"],
+    tagline:"Build the leaders Vietnam's growth economy demands",
+    color:"#6B3FA0", lightColor:"#F2EDF9",
+    services:["ess","academy","leadership-assess","hi-po"],
+    outcomes:["ESS placement retention: 87% at 18 months","3,200+ leaders trained through Talentnet Academy","Hi-Po programs reduce senior attrition by avg. 28%"],
+    caseStudy:{ co:"MNC regional HQ relocation to Vietnam", size:"C-suite + 40 senior leaders", result:"5 VP roles filled internally after 12-month program" } },
+  "transition":    { id:"transition",    name:"Workforce Transition",           seg:["mnc","local","fdi"],
+    tagline:"Manage workforce change with dignity and legal certainty",
+    color:"#B05020", lightColor:"#FBF0EA",
+    services:["downsizing","outplacement","hr-compliance","consulting"],
+    outcomes:["Zero labor tribunal cases across managed transitions","85% of outplaced employees re-employed within 90 days","30% avg. reduction in severance disputes"],
+    caseStudy:{ co:"Manufacturing MNC restructuring", size:"420 affected employees", result:"Full transition managed — zero disputes, on schedule" } },
+};
+
+const SERVICE_GROUPS = [
+  { id:"entry",      label:"Market Entry",       color:"#1B7E9A", services:["corporate-services","hr-compliance","peo"] },
+  { id:"ops",        label:"HR Operations",      color:B.navy,    services:["payroll","hr-outsourcing","dohr"] },
+  { id:"talent",     label:"Talent Acquisition", color:B.orange,  services:["recruitment","staffing","mass-rec"] },
+  { id:"rewards",    label:"Rewards & Performance", color:"#2A7A5A", services:["mercer-survey","compensation","pms","job-arch"] },
+  { id:"leadership", label:"Leadership",         color:"#6B3FA0", services:["ess","academy","leadership-assess","hi-po"] },
+  { id:"transition", label:"Workforce Transition", color:"#B05020", services:["downsizing","outplacement","consulting"] },
+];
+
+const SERVICES = {
+  "corporate-services":{ name:"Corporate Services",         icon:"building",    cat:"Market Entry",    bundles:["market-entry"] },
+  "hr-compliance":     { name:"HR Compliance",              icon:"building",    cat:"Market Entry",    bundles:["market-entry","hr-ops","transition"] },
+  "payroll":           { name:"Payroll Services",           icon:"rewards",     cat:"HR Operations",   bundles:["market-entry","hr-ops"] },
+  "peo":               { name:"PEO / Employer of Record",   icon:"building",    cat:"Market Entry",    bundles:["market-entry"] },
+  "hr-outsourcing":    { name:"HR Outsourcing",             icon:"ops",         cat:"HR Operations",   bundles:["scale-up","hr-ops"] },
+  "recruitment":       { name:"RPO & Recruitment",          icon:"scale",       cat:"Talent Acquisition",bundles:["scale-up"] },
+  "staffing":          { name:"Staffing Solutions",         icon:"leadership",  cat:"Talent Acquisition",bundles:["scale-up"] },
+  "mass-rec":          { name:"Mass Recruitment",           icon:"scale",       cat:"Talent Acquisition",bundles:["scale-up"] },
+  "dohr":              { name:"DoHR Analytics",             icon:"ops",         cat:"HR Operations",   bundles:["hr-ops"] },
+  "mercer-survey":     { name:"Mercer Salary Survey",       icon:"star",        cat:"Rewards",         bundles:["total-rewards"] },
+  "compensation":      { name:"Compensation Design",        icon:"rewards",     cat:"Rewards",         bundles:["total-rewards"] },
+  "pms":               { name:"Performance Management",     icon:"scale",       cat:"Rewards",         bundles:["total-rewards"] },
+  "job-arch":          { name:"Job Architecture",           icon:"ops",         cat:"Rewards",         bundles:["total-rewards"] },
+  "ess":               { name:"Executive Search (ESS)",     icon:"search",      cat:"Leadership",      bundles:["leadership"] },
+  "academy":           { name:"Talentnet Academy",          icon:"star",        cat:"Leadership",      bundles:["leadership"] },
+  "leadership-assess": { name:"Leadership Assessment",      icon:"leadership",  cat:"Leadership",      bundles:["leadership"] },
+  "hi-po":             { name:"Hi-Potential Programs",      icon:"scale",       cat:"Leadership",      bundles:["leadership"] },
+  "downsizing":        { name:"Downsizing Advisory",        icon:"transition",  cat:"Workforce Transition",bundles:["transition"] },
+  "outplacement":      { name:"Outplacement Services",      icon:"transition",  cat:"Workforce Transition",bundles:["transition"] },
+  "consulting":        { name:"HR Consulting",              icon:"ops",         cat:"Strategy",        bundles:["total-rewards","transition"] },
+};
+
+/* ─── CHAT DATA ─────────────────────────────────────────────────────────────── */
+const CHAT = {
+  greet: { bot:"Xin chào! I'm Linh, your Talentnet guide.\n\nHow can I help you today?",
+    opts:[
+      {label:"We're entering Vietnam",           next:"fdi_q1"},
+      {label:"We're an MNC with Vietnam ops",    next:"mnc_q1"},
+      {label:"We're a Vietnamese company growing",next:"local_q1"},
+      {label:"I have a specific question",       next:"open"},
+    ]},
+  fdi_q1:{ bot:"Great — Vietnam is one of ASEAN's most exciting markets.\n\nWhat's your biggest concern right now?",
+    opts:[
+      {label:"Staying legally compliant",           next:"fdi_compliance"},
+      {label:"Hiring local talent quickly",         next:"fdi_talent"},
+      {label:"Setting up compliant payroll",        next:"fdi_payroll"},
+      {label:"Registering the legal entity",        next:"fdi_entity"},
+    ]},
+  fdi_compliance:{ bot:"Compliance is the #1 concern for FDI clients — Vietnam's labor law has changed significantly since 2021.\n\nOur Vietnam Market Entry Bundle covers compliance + payroll + corporate setup.\n\n✓ 98% compliance record across 850+ FDI onboardings\n✓ Average setup: 38 days vs. 4-month industry average",
+    opts:[
+      {label:"See the Market Entry Bundle",  action:"bundle:market-entry"},
+      {label:"Download Compliance Guide",    action:"capture:download"},
+      {label:"Talk to a specialist",         action:"capture:consult"},
+    ]},
+  fdi_talent:{ bot:"Hiring in Vietnam is competitive — especially for mid-senior roles.\n\nWe run Vietnam's largest RPO practice with a 96% offer acceptance rate.\n\nOur Workforce Scale-Up Bundle covers RPO + staffing + HR outsourcing.",
+    opts:[
+      {label:"See Workforce Scale-Up Bundle", action:"bundle:scale-up"},
+      {label:"Speak to our talent team",      action:"capture:consult"},
+    ]},
+  fdi_payroll:{ bot:"Multi-entity payroll in Vietnam is complex — PIT, social insurance, expat vs. local rules.\n\nOur payroll team processes 45,000+ payslips monthly with 99.8% accuracy.",
+    opts:[
+      {label:"See Market Entry Bundle",    action:"bundle:market-entry"},
+      {label:"See HR Operations Bundle",  action:"bundle:hr-ops"},
+      {label:"Get a payroll quote",        action:"capture:consult"},
+    ]},
+  fdi_entity:{ bot:"Our Corporate Services team has set up 850+ Vietnam entities.\n\nWe handle: business registration, tax setup, investment certificate, labor registration, and HR policy drafting — all in one engagement.",
+    opts:[
+      {label:"See Market Entry Bundle",  action:"bundle:market-entry"},
+      {label:"Talk to our team",         action:"capture:consult"},
+    ]},
+  mnc_q1:{ bot:"For MNC clients, the most common priorities are: aligning Vietnam comp to global grids, running clean payroll across entities, and building local leadership pipelines.\n\nWhat's most pressing?",
+    opts:[
+      {label:"Vietnam compensation is out of market",  next:"mnc_comp"},
+      {label:"HR operations are too manual or costly", next:"mnc_ops"},
+      {label:"We need to develop local leaders",       next:"mnc_leadership"},
+    ]},
+  mnc_comp:{ bot:"Vietnam is experiencing +8.4% salary inflation (Mercer 2025 data) — out-of-market comp is driving attrition.\n\nWe're Vietnam's only Mercer survey partner.\n\nOur Total Rewards Bundle covers benchmarking, compensation redesign, performance management, and job architecture.",
+    opts:[
+      {label:"See Total Rewards Bundle",       action:"bundle:total-rewards"},
+      {label:"Preview Mercer 2026 Vietnam Data",action:"capture:download"},
+      {label:"Book a comp review",             action:"capture:consult"},
+    ]},
+  mnc_ops:{ bot:"Most MNC HR teams in Vietnam spend 60%+ of time on admin. Our HR Operations Engine flips that ratio.\n\nAverage outcome: 40% HR cost reduction in Year 1, with real-time analytics through DoHR.",
+    opts:[
+      {label:"See HR Operations Engine", action:"bundle:hr-ops"},
+      {label:"Request an HR audit",      action:"capture:consult"},
+    ]},
+  mnc_leadership:{ bot:"Leadership localisation is strategic as MNCs deepen Vietnam roots. Our Executive Search (ESS) practice has an 87% placement retention rate at 18 months.\n\nCombined with Talentnet Academy hi-potential programs, this is a full leadership pipeline solution.",
+    opts:[
+      {label:"See Leadership Bundle",        action:"bundle:leadership"},
+      {label:"Discuss a leadership program", action:"capture:consult"},
+    ]},
+  local_q1:{ bot:"Vietnam's best companies are scaling fast — and HR infrastructure often lags behind.\n\nWhat's your biggest challenge?",
+    opts:[
+      {label:"Need to hire 200+ people fast",       next:"local_hire"},
+      {label:"Losing talent to MNCs on compensation",next:"local_comp"},
+      {label:"Preparing for IPO / listing",          next:"local_ipo"},
+      {label:"Restructuring or downsizing",          next:"local_transition"},
+    ]},
+  local_hire:{ bot:"Mass recruitment is our core capability. We've scaled 3 Vietnamese companies from 200 to 1,200+ staff in under 18 months.\n\nOur Workforce Scale-Up Bundle combines RPO, mass recruitment, and HR outsourcing.",
+    opts:[
+      {label:"See Workforce Scale-Up Bundle", action:"bundle:scale-up"},
+      {label:"Talk to our recruitment team",  action:"capture:consult"},
+    ]},
+  local_comp:{ bot:"Competing on compensation requires data, not guesswork. Mercer 2025 shows +8.4% salary inflation.\n\nOur Total Rewards Bundle gives Vietnamese companies access to the same Mercer benchmarks that MNCs use.",
+    opts:[
+      {label:"See Total Rewards Bundle",      action:"bundle:total-rewards"},
+      {label:"Preview salary benchmarks",     action:"capture:download"},
+    ]},
+  local_ipo:{ bot:"Pre-IPO HR is high-stakes. Investors and auditors scrutinize job architecture, comp structures, and labor compliance.\n\nWe've supported 3 Vietnamese pre-IPO clients — our Total Rewards Bundle is the usual starting point.",
+    opts:[
+      {label:"See Total Rewards Bundle",       action:"bundle:total-rewards"},
+      {label:"Speak to our IPO-readiness team",action:"capture:consult"},
+    ]},
+  local_transition:{ bot:"Workforce transitions in Vietnam carry real legal risk if not managed properly. Our Workforce Transition Bundle has a perfect record — zero labor tribunal cases across all managed transitions.",
+    opts:[
+      {label:"See Workforce Transition Bundle",  action:"bundle:transition"},
+      {label:"Talk to our transition team",      action:"capture:consult"},
+    ]},
+  open:{ bot:"Of course — what would you like to know?\n\nI can help with:\n• Services and solution bundles\n• Vietnam HR regulations\n• Pricing guidance\n• Meeting with a specialist",
+    opts:[
+      {label:"What does engagement cost?", next:"pricing"},
+      {label:"Where do you operate?",      next:"locations"},
+      {label:"Who are your typical clients?",next:"clients"},
+      {label:"Start over",                 next:"greet"},
+    ]},
+  pricing:{ bot:"Pricing is scoped to your specific situation and company size — we don't publish standard rates.\n\nMost clients start with a 30-minute advisory call where we scope the right solution together. No hard sell — just an honest conversation.",
+    opts:[
+      {label:"Book a scoping call", action:"capture:consult"},
+      {label:"Back to main menu",   next:"greet"},
+    ]},
+  locations:{ bot:"We operate across Southeast Asia:\n\n🇻🇳 Vietnam — Ho Chi Minh City, Hanoi, Da Nang\n🇸🇬 Singapore\n🇹🇭 Thailand\n🇲🇾 Malaysia\n\nFor most clients we're a single partner across their entire SEA footprint.",
+    opts:[
+      {label:"Talk to our team", action:"capture:consult"},
+      {label:"Back to main menu",next:"greet"},
+    ]},
+  clients:{ bot:"1,500+ clients across three segments:\n\n→ FDI: Korean, Japanese, US companies entering Vietnam — 850+ onboardings\n→ MNC: Regional HR teams managing Vietnam operations\n→ Big Local: Vietnamese corporates, unicorns, and pre-IPO companies\n\nWe're Vietnam's only official Mercer survey partner.",
+    opts:[
+      {label:"See our solution bundles", next:"greet"},
+      {label:"Talk to a specialist",     action:"capture:consult"},
+    ]},
+};
+
+/* ─── UI PRIMITIVES ─────────────────────────────────────────────────────────── */
+const Btn = ({ children, variant="primary", color=B.orange, onClick, small, full, style:sx }) => {
+  const [hov, setHov] = useState(false);
+  const base = {
+    fontFamily:B.sans, fontWeight:600, cursor:"pointer", border:"none",
+    borderRadius:4, transition:"all 0.18s", letterSpacing:0.2,
+    fontSize: small ? 12 : 13, padding: small ? "7px 16px" : "11px 24px",
+    display:"inline-flex", alignItems:"center", gap:7,
+    width: full ? "100%" : "auto", justifyContent: full ? "center" : "flex-start",
+  };
+  const variants = {
+    primary: { background: hov ? B.orangeHover : color, color:"#fff", boxShadow: hov ? "0 4px 16px rgba(232,83,26,0.28)" : "0 2px 8px rgba(232,83,26,0.18)" },
+    outline: { background:"transparent", color: hov ? color : color, border:`1.5px solid ${color}`, boxShadow:"none", opacity: hov ? 0.85 : 1 },
+    ghost:   { background: hov ? B.orangeLight : "transparent", color: color, boxShadow:"none", border:"none" },
+    navy:    { background: hov ? B.navyLight : B.navy, color:"#fff", boxShadow:"none" },
+  };
+  return <button style={{...base,...variants[variant],...sx}} onClick={onClick} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}>{children}</button>;
+};
+
+const Pill = ({ children, color=B.orange, bg }) => (
+  <span style={{ background: bg || color+"18", color, border:`1px solid ${color}30`, borderRadius:3, padding:"2px 9px", fontSize:10, fontWeight:700, letterSpacing:0.8, whiteSpace:"nowrap", fontFamily:B.sans, textTransform:"uppercase" }}>
+    {children}
+  </span>
+);
+
+const Divider = ({ my=32 }) => <div style={{ height:1, background:B.border, margin:`${my}px 0` }} />;
+
+/* ─── CAPTURE MODAL ─────────────────────────────────────────────────────────── */
+function CaptureModal({ type, onClose, onSubmit }) {
+  const [form, setForm] = useState({ email:"", name:"", company:"", role:"" });
+  const [done, setDone] = useState(false);
+  const configs = {
+    newsletter:{ title:"Stay ahead of Vietnam HR", sub:"Monthly intelligence from Talentnet — Mercer data previews, labor law updates, workforce trends.", cta:"Subscribe", fields:["email","name"] },
+    download:  { title:"Mercer 2026 Vietnam Salary Benchmarks", sub:"Data from 500+ companies across 18 industries. Full report delivered to your inbox.", cta:"Send me the report", fields:["email","name","company","role"] },
+    consult:   { title:"Book a 30-minute advisory call", sub:"No hard sell. We scope the right solution for your specific situation.", cta:"Book my call", fields:["email","name","company","role"] },
+  };
+  const cfg = configs[type] || configs.newsletter;
+  const handleSubmit = () => { setDone(true); setTimeout(()=>{ onSubmit&&onSubmit(form); onClose(); },1800); };
+
+  return (
+    <div style={{ position:"fixed", inset:0, background:"rgba(28,28,28,0.55)", zIndex:2000, display:"flex", alignItems:"center", justifyContent:"center", animation:"fadeIn 0.2s ease" }} onClick={onClose}>
+      <div style={{ background:B.white, borderRadius:8, padding:36, maxWidth:440, width:"92%", boxShadow:B.shadowLg, animation:"fadeUp 0.28s ease" }} onClick={e=>e.stopPropagation()}>
+        {done ? (
+          <div style={{ textAlign:"center", padding:"24px 0" }}>
+            <div style={{ width:52, height:52, background:B.orangeLight, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 16px" }}>
+              <Icon name="check" color={B.orange} size={24} />
+            </div>
+            <div style={{ fontFamily:B.serif, fontSize:22, color:B.text, marginBottom:8 }}>You're all set</div>
+            <div style={{ color:B.textDim, fontSize:13, fontFamily:B.sans }}>We'll be in touch within 24 hours.</div>
+          </div>
+        ) : (<>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:22 }}>
+            <div>
+              <div style={{ fontFamily:B.serif, fontSize:22, color:B.text, marginBottom:6, lineHeight:1.3 }}>{cfg.title}</div>
+              <div style={{ color:B.textMid, fontSize:12, fontFamily:B.sans, lineHeight:1.6 }}>{cfg.sub}</div>
+            </div>
+            <button onClick={onClose} style={{ background:"none", border:"none", cursor:"pointer", padding:"2px 0 0 14px", color:B.textDim }}>
+              <Icon name="close" size={18} color={B.textDim} />
+            </button>
+          </div>
+          {["name","email","company"].filter(f=>cfg.fields.includes(f)).map(f=>(
+            <input key={f} placeholder={{ name:"Your name", email:"Work email", company:"Company name" }[f]}
+              value={form[f]} onChange={e=>setForm({...form,[f]:e.target.value})}
+              style={{ width:"100%", border:`1px solid ${B.border}`, borderRadius:4, padding:"10px 14px", color:B.text, fontFamily:B.sans, fontSize:13, marginBottom:10, outline:"none", background:B.cream }} />
+          ))}
+          {cfg.fields.includes("role") && (
+            <select value={form.role} onChange={e=>setForm({...form,role:e.target.value})}
+              style={{ width:"100%", border:`1px solid ${B.border}`, borderRadius:4, padding:"10px 14px", color:form.role?B.text:B.textDim, fontFamily:B.sans, fontSize:13, marginBottom:18, background:B.cream, outline:"none" }}>
+              <option value="">Your role</option>
+              {["CEO / Founder","CFO / COO","HR Director / Head","Regional HR Manager","Investor / Board"].map(r=><option key={r}>{r}</option>)}
+            </select>
+          )}
+          <Btn onClick={handleSubmit} full>{cfg.cta} <Icon name="arrow" size={14} color="#fff" /></Btn>
+          <div style={{ color:B.textDim, fontSize:10, textAlign:"center", marginTop:10, fontFamily:B.sans }}>
+            Your data is secure. We never share contact details with third parties.
+          </div>
+        </>)}
+      </div>
+    </div>
+  );
+}
+
+/* ─── CHATBOT ───────────────────────────────────────────────────────────────── */
+function Chatbot({ onNavigate, onCapture }) {
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState([]);
+  const [typing, setTyping] = useState(false);
+  const [unread, setUnread] = useState(1);
+  const [opened, setOpened] = useState(false);
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    if (open && !opened) { setOpened(true); setUnread(0); setTimeout(()=>pushBot("greet"),400); }
+    if (open) setUnread(0);
+  },[open]);
+  useEffect(()=>{ endRef.current?.scrollIntoView({behavior:"smooth"}); },[msgs,typing]);
+
+  const pushBot = (key) => {
+    const flow = CHAT[key]; if(!flow) return;
+    setTyping(true);
+    setTimeout(()=>{ setTyping(false); setMsgs(m=>[...m,{role:"bot",text:flow.bot,opts:flow.opts,id:Date.now()}]); },900);
+  };
+
+  const handleOpt = (opt) => {
+    setMsgs(m=>[...m,{role:"user",text:opt.label,id:Date.now()}]);
+    if(opt.action){
+      const [t,v]=opt.action.split(":");
+      if(t==="bundle"){
+        setMsgs(m=>[...m,{role:"bot",text:`Opening ${BUNDLES[v]?.name} for you…`,id:Date.now()}]);
+        setTimeout(()=>{ onNavigate("bundle",v); setOpen(false); },700);
+      } else if(t==="capture"){ onCapture(v); }
+    } else if(opt.next){ pushBot(opt.next); }
+  };
+
+  return (
+    <>
+      {/* Trigger */}
+      <div style={{ position:"fixed", bottom:28, right:28, zIndex:1500 }}>
+        {!open && (
+          <div style={{ position:"relative" }}>
+            {unread>0 && <div style={{ position:"absolute", top:-5, right:-5, width:18, height:18, background:B.orange, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontWeight:700, color:"#fff", zIndex:1 }}>{unread}</div>}
+            <button onClick={()=>setOpen(true)} style={{
+              width:52, height:52, borderRadius:"50%", background:B.navy,
+              border:"none", cursor:"pointer", display:"flex", alignItems:"center",
+              justifyContent:"center", boxShadow:"0 4px 20px rgba(27,43,94,0.28)",
+            }}>
+              <Icon name="chat" size={22} color="#fff" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {open && (
+        <div style={{
+          position:"fixed", bottom:28, right:28, width:348, maxHeight:540,
+          background:B.white, border:`1px solid ${B.border}`, borderRadius:10,
+          boxShadow:B.shadowLg, zIndex:1500, display:"flex", flexDirection:"column",
+          animation:"slideUp 0.22s ease",
+        }}>
+          {/* Header */}
+          <div style={{ padding:"14px 18px", borderBottom:`1px solid ${B.borderLight}`, display:"flex", alignItems:"center", gap:10, background:B.navy, borderRadius:"10px 10px 0 0" }}>
+            <div style={{ width:36, height:36, borderRadius:"50%", background:B.orange, display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <Icon name="user" size={18} color="#fff" />
+            </div>
+            <div>
+              <div style={{ fontFamily:B.sans, fontWeight:700, fontSize:13, color:B.white }}>Linh — Talentnet Assistant</div>
+              <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+                <div style={{ width:6, height:6, borderRadius:"50%", background:"#4ADE80" }}/>
+                <span style={{ color:"#a0bdd4", fontSize:10, fontFamily:B.sans }}>Online now</span>
+              </div>
+            </div>
+            <button onClick={()=>setOpen(false)} style={{ marginLeft:"auto", background:"none", border:"none", cursor:"pointer" }}>
+              <Icon name="close" size={18} color="#a0bdd4" />
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div style={{ flex:1, overflowY:"auto", padding:"14px 14px", display:"flex", flexDirection:"column", gap:10, background:B.cream }}>
+            {msgs.map(msg=>(
+              <div key={msg.id} style={{ animation:"fadeUp 0.18s ease" }}>
+                {msg.role==="bot" ? (
+                  <div>
+                    <div style={{ background:B.white, border:`1px solid ${B.borderLight}`, borderRadius:"3px 10px 10px 10px", padding:"10px 13px", color:B.text, fontSize:12, lineHeight:1.65, fontFamily:B.sans, whiteSpace:"pre-line", maxWidth:"88%", boxShadow:"0 1px 4px rgba(0,0,0,0.06)" }}>
+                      {msg.text}
+                    </div>
+                    {msg.opts && (
+                      <div style={{ marginTop:8, display:"flex", flexDirection:"column", gap:5 }}>
+                        {msg.opts.map((opt,i)=>(
+                          <button key={i} onClick={()=>handleOpt(opt)} style={{
+                            background:B.white, border:`1px solid ${B.border}`, borderRadius:6,
+                            padding:"7px 12px", color:B.navy, fontSize:11, fontFamily:B.sans,
+                            cursor:"pointer", textAlign:"left", transition:"all 0.14s", fontWeight:500,
+                          }}
+                            onMouseEnter={e=>{ e.target.style.borderColor=B.orange; e.target.style.color=B.orange; }}
+                            onMouseLeave={e=>{ e.target.style.borderColor=B.border; e.target.style.color=B.navy; }}
+                          >{opt.label}</button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ display:"flex", justifyContent:"flex-end" }}>
+                    <div style={{ background:B.navy, borderRadius:"10px 3px 10px 10px", padding:"8px 12px", color:B.white, fontSize:12, maxWidth:"80%", fontFamily:B.sans }}>
+                      {msg.text}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+            {typing && (
+              <div style={{ display:"flex", gap:5, padding:"10px 13px", background:B.white, borderRadius:"3px 10px 10px 10px", width:52, boxShadow:"0 1px 4px rgba(0,0,0,0.06)" }}>
+                {[0,1,2].map(i=><div key={i} style={{ width:6, height:6, borderRadius:"50%", background:B.textDim, animation:`dot${i+1} 1.1s ${i*0.18}s infinite` }}/>)}
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+
+          {/* Footer */}
+          <div style={{ padding:"10px 14px", borderTop:`1px solid ${B.borderLight}`, background:B.white, borderRadius:"0 0 10px 10px" }}>
+            <div style={{ color:B.textDim, fontSize:10, textAlign:"center", fontFamily:B.sans }}>
+              Or speak to a real specialist: <span style={{ color:B.orange, cursor:"pointer", fontWeight:600 }} onClick={()=>onCapture("consult")}>Book a call →</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ─── BUNDLE RECOMMENDATION PANEL ──────────────────────────────────────────── */
+function BundleRecoPanel({ bundleId, onNavigate, onDismiss }) {
+  const b = BUNDLES[bundleId]; if(!b) return null;
+  return (
+    <div style={{
+      position:"fixed", bottom:96, left:24, maxWidth:290, zIndex:1200,
+      background:B.white, border:`1px solid ${b.color}44`, borderTop:`3px solid ${b.color}`,
+      borderRadius:8, padding:20, animation:"slideRight 0.25s ease",
+      boxShadow:B.shadowMd,
+    }}>
+      <button onClick={onDismiss} style={{ position:"absolute", top:10, right:12, background:"none", border:"none", cursor:"pointer", color:B.textDim }}>
+        <Icon name="close" size={14} color={B.textDim} />
+      </button>
+      <div style={{ marginBottom:12 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
+          <div style={{ width:7, height:7, borderRadius:"50%", background:b.color }}/>
+          <span style={{ color:b.color, fontSize:9, fontWeight:700, letterSpacing:1.2, fontFamily:B.sans }}>BUNDLE RECOMMENDATION</span>
+        </div>
+        <div style={{ fontFamily:B.serif, fontSize:14, color:B.textMid, marginBottom:2 }}>Based on your browsing:</div>
+        <div style={{ fontFamily:B.serif, fontSize:17, color:B.text, lineHeight:1.3 }}>{b.name}</div>
+      </div>
+      <div style={{ color:B.textMid, fontSize:11, marginBottom:14, lineHeight:1.55, fontFamily:B.sans }}>{b.tagline}</div>
+      {b.outcomes.slice(0,2).map((o,i)=>(
+        <div key={i} style={{ display:"flex", gap:7, marginBottom:5 }}>
+          <Icon name="check" size={13} color={b.color} />
+          <span style={{ color:B.text, fontSize:11, fontFamily:B.sans }}>{o}</span>
+        </div>
+      ))}
+      <div style={{ marginTop:14 }}>
+        <Btn onClick={()=>{ onNavigate("bundle",b.id); onDismiss(); }} color={b.color} full small>
+          See {b.name} <Icon name="arrow" size={13} color="#fff" />
+        </Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ─── NAVIGATION ────────────────────────────────────────────────────────────── */
+function Nav({ segment, setSegment, onNavigate, onCapture }) {
+  const [megaMenu, setMegaMenu] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const closeTimer = useRef(null);
+
+  const openMenu = (k) => { clearTimeout(closeTimer.current); setMegaMenu(k); };
+  const closeMenu = () => { closeTimer.current = setTimeout(()=>setMegaMenu(null), 180); };
+
+  return (
+    <nav style={{ position:"sticky", top:0, zIndex:900, background:B.white, borderBottom:`1px solid ${B.border}`, boxShadow:"0 1px 6px rgba(0,0,0,0.06)" }}>
+      {/* Top bar */}
+      <div style={{ maxWidth:1200, margin:"0 auto", padding:"0 32px", height:60, display:"flex", alignItems:"center", gap:0 }}>
+        {/* Logo */}
+        <div onClick={()=>onNavigate("home")} style={{ cursor:"pointer", marginRight:40, display:"flex", alignItems:"center" }}>
+          <svg width="127" height="31" viewBox="0 0 127 31" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ height:32, width:"auto", display:"block" }}>
+          <path d="M8.13755 16.4568H10.9721C11.0456 16.4568 11.1163 16.4279 11.1687 16.3763C11.2211 16.3247 11.2512 16.2546 11.2524 16.181V12.6638C11.2524 12.5895 11.2228 12.5182 11.1703 12.4656C11.1177 12.4131 11.0464 12.3835 10.9721 12.3835H8.13755C8.10074 12.3835 8.06429 12.3763 8.03029 12.3622C7.99628 12.3481 7.96538 12.3275 7.93936 12.3014C7.91333 12.2754 7.89268 12.2445 7.8786 12.2105C7.86451 12.1765 7.85726 12.1401 7.85726 12.1032V7.41066C7.85726 7.33632 7.82773 7.26503 7.77517 7.21247C7.7226 7.1599 7.65131 7.13037 7.57697 7.13037H6.09867C6.02736 7.13022 5.95868 7.15726 5.9066 7.20597C5.85453 7.25469 5.82298 7.32142 5.81838 7.39258C5.67246 9.3308 4.80259 11.1432 3.38167 12.4694C2.48529 13.3148 1.40054 13.9347 0.217115 14.2777C0.153822 14.2932 0.0977533 14.33 0.0582632 14.3818C0.0187731 14.4336 -0.0017503 14.4974 0.000117049 14.5626V16.2036C0.000112131 16.2402 0.00739209 16.2764 0.0215326 16.3102C0.0356731 16.344 0.0563913 16.3746 0.0824795 16.4002C0.108568 16.4259 0.139504 16.4461 0.173485 16.4597C0.207467 16.4733 0.243813 16.48 0.280406 16.4794H3.09234C3.12953 16.4794 3.16635 16.4868 3.20066 16.5011C3.23496 16.5155 3.26606 16.5366 3.29215 16.5631C3.31824 16.5896 3.33879 16.621 3.35261 16.6555C3.36642 16.6901 3.37323 16.727 3.37263 16.7642C3.37263 21.2533 3.37263 25.6928 3.37263 26.0002C3.75238 30.2904 7.039 30.973 8.74786 30.973C9.51089 30.9738 10.2708 30.875 11.0083 30.6792C11.0684 30.664 11.1216 30.6289 11.1593 30.5797C11.1971 30.5305 11.2171 30.47 11.2162 30.408V27.2208C11.2156 27.183 11.2075 27.1457 11.1924 27.1111C11.1772 27.0764 11.1554 27.0452 11.128 27.0191C11.1007 26.993 11.0684 26.9726 11.0331 26.9591C10.9978 26.9456 10.9601 26.9393 10.9224 26.9405C10.6828 26.9405 10.3573 26.9405 10.19 26.9405C8.60771 26.9405 7.8437 26.1946 7.82561 24.5942C7.82561 23.5228 7.82561 18.0029 7.82561 16.7145C7.82777 16.6765 7.83774 16.6395 7.85489 16.6056C7.87205 16.5717 7.89602 16.5417 7.92531 16.5175C7.95459 16.4933 7.98856 16.4754 8.02509 16.465C8.06161 16.4545 8.0999 16.4517 8.13755 16.4568Z" fill="#6B3404"/><path d="M6.88373 5.59777C6.42823 5.59867 5.98272 5.46436 5.60361 5.21185C5.22451 4.95935 4.92887 4.60002 4.75415 4.17936C4.57943 3.75871 4.53348 3.29567 4.62212 2.84888C4.71076 2.40209 4.93001 1.99166 5.2521 1.66958C5.57418 1.34749 5.98461 1.12824 6.4314 1.0396C6.87819 0.950958 7.34123 0.996908 7.76188 1.17163C8.18254 1.34636 8.54187 1.64199 8.79437 2.02109C9.04688 2.4002 9.18119 2.84571 9.18029 3.30121C9.1791 3.90993 8.93675 4.49337 8.50632 4.9238C8.07589 5.35423 7.49245 5.59658 6.88373 5.59777Z" fill="#6B3404"/><path d="M27.5764 25.4488C27.5764 23.2924 27.6035 20.1775 27.5764 17.9849V17.9171C27.2961 15.0645 24.769 13.0301 22.061 12.569C21.6807 12.4981 21.2951 12.4588 20.9082 12.4515C18.7473 12.4153 16.4281 13.1386 14.9589 14.748C14.2857 15.4701 13.8053 16.3501 13.5619 17.3068C13.5523 17.3481 13.5523 17.3911 13.5617 17.4325C13.5711 17.4738 13.5898 17.5125 13.6164 17.5456C13.6429 17.5786 13.6767 17.6053 13.715 17.6234C13.7533 17.6416 13.7953 17.6508 13.8377 17.6504L17.7753 17.6188C17.8205 17.6175 17.8649 17.6059 17.9049 17.5847C17.9449 17.5635 17.9794 17.5334 18.0059 17.4967C18.2861 17.1402 18.6505 16.8589 19.0664 16.6782C19.4822 16.4975 19.9365 16.423 20.3883 16.4614C21.8214 16.4614 22.8522 17.3113 23.0692 18.4867C23.0954 18.6363 23.1135 18.7873 23.1234 18.9388C23.1234 19.1558 23.1234 19.9831 23.1234 19.9831C22.529 19.8315 21.9248 19.7212 21.3151 19.6531C19.8735 19.4966 18.415 19.6586 17.0429 20.1278C15.9932 20.5302 15.0944 21.2487 14.4708 22.1841C13.8472 23.1195 13.5296 24.2256 13.5619 25.3493C13.5222 26.5903 13.9244 27.8051 14.6969 28.7771C15.4693 29.7491 16.5619 30.4153 17.7798 30.6567C18.8035 30.8877 19.8498 31.0029 20.8992 31.0003C23.0245 31.0102 25.1339 30.6334 27.1243 29.8882C27.2899 29.8336 27.4434 29.7477 27.5764 29.635C27.5764 29.635 27.5764 26.7101 27.5764 25.4488ZM23.0963 26.6694C23.0963 27.2028 22.4679 27.4153 22.0384 27.5193C21.6591 27.6082 21.2707 27.6522 20.8811 27.6504C20.4565 27.6787 20.0306 27.6226 19.6278 27.4852C19.2251 27.3479 18.8536 27.1321 18.5348 26.8502C18.2923 26.5514 18.1248 26.199 18.0461 25.8223C17.9675 25.4456 17.98 25.0556 18.0827 24.6848C18.3359 23.4641 19.2717 23.0211 20.4245 22.9352C21.1249 22.8911 21.8276 22.9723 22.4995 23.1748C22.7844 23.2607 23.0827 23.4235 23.1189 23.749C23.1551 24.0745 23.1053 26.484 23.1053 26.6694H23.0963Z" fill="#6B3404"/><path d="M56.4453 30.6747V14.2461C56.4451 14.2022 56.4553 14.1589 56.4749 14.1196C56.4945 14.0804 56.5231 14.0463 56.5583 14.0201C57.0104 13.681 58.9679 12.474 62.7202 12.4197C63.9383 12.398 65.1515 12.5798 66.3097 12.9577C67.5407 13.3003 68.6216 14.0451 69.3802 15.0733C70.1389 16.1015 70.5317 17.354 70.4959 18.6313C70.5231 21.1403 70.4959 29.0788 70.4959 30.6656C70.4959 30.74 70.4664 30.8113 70.4139 30.8638C70.3613 30.9164 70.29 30.9459 70.2157 30.9459H66.3504C66.276 30.9459 66.2047 30.9164 66.1522 30.8638C66.0996 30.8113 66.0701 30.74 66.0701 30.6656V19.4224C66.0701 15.955 62.5167 16.4929 62.5167 16.4929C61.3097 16.6964 60.9073 17.049 60.9073 18.5499V30.6747C60.9073 30.749 60.8778 30.8203 60.8252 30.8729C60.7727 30.9254 60.7014 30.955 60.6271 30.955H56.7256C56.6513 30.955 56.58 30.9254 56.5274 30.8729C56.4748 30.8203 56.4453 30.749 56.4453 30.6747Z" fill="#6B3404"/><path d="M78.2104 30.973C76.4971 30.973 73.2104 30.2994 72.8307 26.0002C72.781 25.4125 72.8307 9.72529 72.8307 7.42873C72.8307 7.35439 72.8602 7.2831 72.9128 7.23053C72.9654 7.17797 73.0366 7.14844 73.111 7.14844H77.035C77.1094 7.14844 77.1807 7.17797 77.2332 7.23053C77.2858 7.2831 77.3153 7.35439 77.3153 7.42873V12.1304C77.3153 12.1672 77.3226 12.2036 77.3367 12.2376C77.3507 12.2716 77.3714 12.3025 77.3974 12.3285C77.4234 12.3546 77.4543 12.3752 77.4884 12.3893C77.5224 12.4034 77.5588 12.4106 77.5956 12.4106H80.4075C80.4819 12.4106 80.5532 12.4402 80.6057 12.4927C80.6583 12.5453 80.6878 12.6166 80.6878 12.6909V16.1855C80.6884 16.2223 80.6818 16.2589 80.6682 16.2931C80.6547 16.3274 80.6346 16.3586 80.6089 16.385C80.5833 16.4115 80.5528 16.4326 80.519 16.4473C80.4852 16.4619 80.4489 16.4697 80.4121 16.4703H77.5775C77.504 16.4703 77.4333 16.4992 77.3809 16.5508C77.3285 16.6024 77.2984 16.6725 77.2972 16.7461C77.2972 18.0436 77.2972 23.5589 77.2972 24.6304C77.2972 26.2307 78.0839 26.9766 79.6616 26.9766C79.8244 26.9766 80.1544 26.9766 80.394 26.9766C80.4315 26.9754 80.469 26.9818 80.504 26.9953C80.5391 27.0089 80.5711 27.0293 80.598 27.0555C80.625 27.0816 80.6465 27.1129 80.6612 27.1475C80.6758 27.1822 80.6833 27.2194 80.6833 27.2569V30.4215C80.6842 30.4823 80.6647 30.5417 80.6278 30.5901C80.5909 30.6385 80.5388 30.673 80.4799 30.6882C79.7395 30.8839 78.9762 30.9797 78.2104 30.973Z" fill="#6B3404"/><path d="M35.3003 30.973C33.5869 30.973 30.3003 30.2994 29.9205 26.0002C29.8708 25.4125 29.9205 9.72529 29.9205 7.42873C29.9205 7.35439 29.9501 7.2831 30.0026 7.23053C30.0552 7.17797 30.1265 7.14844 30.2008 7.14844H34.1204C34.1951 7.14843 34.2669 7.17781 34.3202 7.23025C34.3735 7.28269 34.404 7.35398 34.4052 7.42873C34.4052 9.58967 34.3735 23.5092 34.4052 24.6349C34.4052 26.2352 35.1918 26.9812 36.7695 26.9812C36.9368 26.9812 37.2623 26.9812 37.5064 26.9812C37.544 26.98 37.5814 26.9863 37.6165 26.9999C37.6515 27.0134 37.6835 27.0338 37.7105 27.06C37.7375 27.0861 37.7589 27.1175 37.7736 27.1521C37.7882 27.1867 37.7958 27.2239 37.7958 27.2615V30.426C37.7967 30.4868 37.7771 30.5462 37.7402 30.5946C37.7033 30.643 37.6512 30.6775 37.5923 30.6927C36.8444 30.8889 36.0734 30.9832 35.3003 30.973Z" fill="#6B3404"/><path d="M46.768 30.9369C46.3817 30.9355 45.9961 30.9022 45.6152 30.8374C42.9028 30.3853 40.3802 28.3374 40.1179 25.4803C40.0275 24.4586 40.0637 19.9694 40.0773 18.7624C40.1089 15.8917 41.5646 13.8709 44.2997 12.9215C45.1656 12.5889 46.0846 12.4158 47.0122 12.4106C47.9508 12.417 48.8827 12.5696 49.7744 12.8627C52.2563 13.6493 54.1324 15.8012 54.1324 18.5182V23.3419C54.1324 23.4163 54.1029 23.4876 54.0503 23.5401C53.9978 23.5927 53.9265 23.6222 53.8521 23.6222H44.8105C44.7739 23.6216 44.7376 23.6283 44.7036 23.6419C44.6696 23.6555 44.6387 23.6757 44.6126 23.7014C44.5865 23.727 44.5658 23.7576 44.5517 23.7914C44.5375 23.8252 44.5302 23.8614 44.5302 23.898C44.523 24.2429 44.5457 24.5878 44.5981 24.9287C44.8151 26.0951 45.8413 26.9224 47.2698 26.945C47.72 26.9845 48.1729 26.9109 48.5874 26.7309C49.0019 26.5509 49.3648 26.2702 49.6433 25.9143C49.6692 25.8781 49.7031 25.8484 49.7422 25.8272C49.7814 25.8061 49.8248 25.7941 49.8693 25.7922L53.7934 25.7606C53.8356 25.7594 53.8775 25.768 53.9158 25.7856C53.9542 25.8033 53.988 25.8295 54.0147 25.8622C54.0413 25.895 54.0601 25.9334 54.0695 25.9746C54.079 26.0157 54.0788 26.0585 54.0691 26.0996C53.8251 27.0547 53.3447 27.9331 52.6722 28.6539C51.2255 30.2587 48.9154 30.973 46.768 30.9369ZM47.1116 16.4161C46.7756 16.4127 46.4423 16.477 46.1316 16.6052C45.821 16.7333 45.5393 16.9227 45.3033 17.162C44.5167 17.917 44.4941 19.0472 44.5257 19.6801C44.5281 19.7528 44.5586 19.8218 44.6109 19.8725C44.6633 19.9231 44.7332 19.9514 44.806 19.9513H49.4353C49.5089 19.9513 49.5795 19.9224 49.6319 19.8708C49.6844 19.8193 49.7144 19.7491 49.7156 19.6756C49.7156 19.0381 49.6387 17.8672 48.9019 17.162C48.6717 16.92 48.3937 16.7286 48.0854 16.6002C47.7772 16.4718 47.4455 16.409 47.1116 16.4161Z" fill="#6B3404"/><path d="M106.069 30.9368C105.682 30.9307 105.297 30.8929 104.916 30.8237C102.204 30.3717 99.6855 28.3237 99.4187 25.4666C99.3283 24.4449 99.3645 19.9557 99.378 18.7487C99.4097 15.878 100.87 13.8572 103.6 12.9078C104.467 12.576 105.385 12.403 106.313 12.397C107.252 12.4034 108.183 12.5559 109.075 12.8491C111.557 13.6357 113.433 15.7876 113.433 18.5046V23.3418C113.433 23.4162 113.404 23.4875 113.351 23.54C113.299 23.5926 113.227 23.6221 113.153 23.6221H104.111C104.075 23.6215 104.038 23.6282 104.004 23.6418C103.97 23.6554 103.939 23.6756 103.913 23.7013C103.887 23.7269 103.867 23.7575 103.852 23.7913C103.838 23.825 103.831 23.8613 103.831 23.8979C103.824 24.2428 103.846 24.5876 103.899 24.9286C104.116 26.095 105.142 26.9223 106.571 26.9449C107.022 26.9852 107.475 26.9119 107.891 26.7319C108.306 26.5519 108.67 26.2707 108.949 25.9142C108.975 25.878 109.008 25.8483 109.048 25.8271C109.087 25.806 109.13 25.794 109.175 25.7921L113.099 25.7604C113.141 25.7593 113.183 25.7679 113.221 25.7855C113.26 25.8031 113.293 25.8293 113.32 25.8621C113.347 25.8949 113.365 25.9333 113.375 25.9745C113.384 26.0156 113.384 26.0584 113.374 26.0995C113.13 27.0546 112.65 27.933 111.977 28.6538C110.526 30.2586 108.216 30.9729 106.069 30.9368ZM106.412 16.416C106.076 16.4126 105.743 16.4769 105.432 16.6051C105.122 16.7332 104.84 16.9226 104.604 17.1619C103.817 17.9169 103.795 19.0471 103.827 19.68C103.829 19.7527 103.859 19.8217 103.912 19.8724C103.964 19.923 104.034 19.9513 104.107 19.9512H108.736C108.81 19.9512 108.88 19.9223 108.933 19.8707C108.985 19.8191 109.015 19.749 109.016 19.6755C109.016 19.038 108.94 17.8671 108.203 17.1619C107.973 16.9199 107.694 16.7285 107.386 16.6001C107.078 16.4716 106.746 16.4089 106.412 16.416Z" fill="#BD3400"/><path d="M126.797 14.0066C125.306 13.4134 124.023 12.3907 123.113 11.0681C123.074 11.01 123.017 10.9668 122.951 10.9455C122.885 10.9241 122.813 10.926 122.748 10.9507C122.683 10.9754 122.628 11.0215 122.592 11.0814C122.557 11.1413 122.543 11.2116 122.552 11.2806V12.3927H120.509C120.435 12.3927 120.363 12.3632 120.311 12.3106C120.258 12.258 120.229 12.1867 120.229 12.1124V7.42433C120.229 7.34999 120.199 7.2787 120.147 7.22614C120.094 7.17357 120.023 7.14404 119.948 7.14404H116.029C115.955 7.14404 115.883 7.17357 115.831 7.22614C115.778 7.2787 115.749 7.34999 115.749 7.42433C115.749 9.71185 115.699 25.4035 115.749 25.9958C116.128 30.286 119.411 30.9686 121.128 30.9686C121.891 30.9703 122.651 30.873 123.389 30.6793C123.448 30.6642 123.501 30.6299 123.538 30.5816C123.576 30.5333 123.597 30.4738 123.597 30.4126V27.2209C123.597 27.1829 123.589 27.1453 123.574 27.1104C123.559 27.0755 123.537 27.044 123.51 27.0177C123.482 26.9915 123.45 26.9712 123.414 26.9579C123.379 26.9447 123.341 26.9388 123.303 26.9406C123.063 26.9406 122.738 26.9406 122.571 26.9406C120.988 26.9406 120.224 26.1947 120.206 24.5943C120.206 23.5229 120.206 18.003 120.206 16.71C120.206 16.6734 120.213 16.6372 120.228 16.6035C120.242 16.5697 120.262 16.5391 120.289 16.5134C120.315 16.4878 120.346 16.4675 120.38 16.454C120.414 16.4404 120.45 16.4337 120.486 16.4343H122.543V17.2842C122.537 17.3513 122.553 17.4186 122.588 17.4761C122.623 17.5335 122.676 17.5781 122.739 17.603C122.801 17.628 122.87 17.632 122.935 17.6144C123 17.5969 123.058 17.5587 123.099 17.5057C124.019 16.2099 125.301 15.2144 126.784 14.644C126.842 14.6144 126.891 14.5694 126.926 14.514C126.961 14.4586 126.98 14.3948 126.982 14.3294C126.983 14.264 126.967 14.1994 126.934 14.1426C126.902 14.0857 126.854 14.0387 126.797 14.0066Z" fill="#BD3400"/><path d="M82.9884 30.7152V14.2867C82.9882 14.2428 82.9984 14.1995 83.018 14.1602C83.0376 14.1209 83.0662 14.0868 83.1014 14.0606C83.5535 13.7216 85.511 12.5145 89.2633 12.4603C90.4814 12.4383 91.6946 12.6201 92.8528 12.9982C94.0844 13.3416 95.1654 14.088 95.9227 15.1182C96.68 16.1485 97.0699 17.4029 97.03 18.6809C97.0616 21.1899 97.03 29.1284 97.03 30.7152C97.03 30.7896 97.0005 30.8609 96.9479 30.9134C96.8953 30.966 96.824 30.9955 96.7497 30.9955H92.8889C92.8146 30.9955 92.7433 30.966 92.6908 30.9134C92.6382 30.8609 92.6087 30.7896 92.6087 30.7152V19.463C92.6087 15.9955 89.0553 16.5335 89.0553 16.5335C87.8437 16.7369 87.4459 17.0896 87.4459 18.5905V30.7152C87.4459 30.7521 87.4387 30.7885 87.4246 30.8225C87.4105 30.8565 87.3898 30.8874 87.3638 30.9134C87.3378 30.9395 87.3069 30.9601 87.2729 30.9742C87.2389 30.9883 87.2024 30.9955 87.1656 30.9955H83.2642C83.1906 30.9943 83.1205 30.9643 83.0689 30.9119C83.0173 30.8594 82.9884 30.7888 82.9884 30.7152Z" fill="#BD3400"/>
+        </svg>
+        </div>
+
+        {/* Nav items */}
+        {[
+          { label:"Find My Solution", key:"problems" },
+          { label:"Our Solutions",   key:"bundles"  },
+          { label:"All Services",    key:"services" },
+          { label:"Insights",        key:"insights" },
+        ].map(item => (
+          <div key={item.key} style={{ position:"relative" }}
+            onMouseEnter={()=>openMenu(item.key)} onMouseLeave={closeMenu}>
+            <button style={{
+              background:"none", border:"none",
+              color: megaMenu===item.key ? B.orange : B.text,
+              fontSize:13, fontFamily:B.sans, fontWeight:500,
+              cursor:"pointer", padding:"0 16px", height:60,
+              display:"flex", alignItems:"center", gap:4,
+              borderBottom:`2px solid ${megaMenu===item.key ? B.orange : "transparent"}`,
+              transition:"all 0.15s",
+            }}
+              onClick={()=>{ if(item.key==="insights") onNavigate("insights"); }}
+            >
+              {item.label}
+              <Icon name="chevron" size={12} color={megaMenu===item.key ? B.orange : B.textDim} />
+            </button>
+
+            {/* MEGA MENU */}
+            {megaMenu===item.key && item.key!=="insights" && (
+              <div style={{
+                position:"absolute", top:60, left:0, background:B.white,
+                border:`1px solid ${B.border}`, borderTop:`2px solid ${B.orange}`,
+                borderRadius:"0 0 8px 8px", boxShadow:B.shadowMd,
+                animation:"slideDown 0.16s ease", zIndex:1000,
+                minWidth: item.key==="services" ? 700 : 520,
+              }} onMouseEnter={()=>openMenu(item.key)} onMouseLeave={closeMenu}>
+
+                {/* FIND MY SOLUTION */}
+                {item.key==="problems" && (
+                  <div style={{ padding:24 }}>
+                    <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.2, marginBottom:14, fontFamily:B.sans }}>WHAT BRINGS YOU HERE?</div>
+                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:2 }}>
+                      {PROBLEMS.map(p=>(
+                        <div key={p.id} onClick={()=>{ onNavigate("bundle",p.bundle); setMegaMenu(null); }}
+                          style={{ display:"flex", gap:12, padding:"10px 14px", borderRadius:6, cursor:"pointer", transition:"background 0.14s", alignItems:"flex-start" }}
+                          onMouseEnter={e=>e.currentTarget.style.background=B.cream}
+                          onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                          <div style={{ width:3, height:32, background:p.col, borderRadius:2, flexShrink:0, marginTop:2 }}/>
+                          <div>
+                            <div style={{ fontFamily:B.sans, fontWeight:600, fontSize:12, color:B.text }}>{p.title}</div>
+                            <div style={{ fontFamily:B.sans, fontSize:11, color:B.textDim, marginTop:2 }}>{p.sub}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* OUR SOLUTIONS / BUNDLES */}
+                {item.key==="bundles" && (
+                  <div style={{ padding:24 }}>
+                    <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.2, marginBottom:14, fontFamily:B.sans }}>SOLUTION BUNDLES</div>
+                    <div style={{ display:"flex", flexDirection:"column", gap:2 }}>
+                      {Object.values(BUNDLES).map(b=>(
+                        <div key={b.id} onClick={()=>{ onNavigate("bundle",b.id); setMegaMenu(null); }}
+                          style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 14px", borderRadius:6, cursor:"pointer", transition:"background 0.14s" }}
+                          onMouseEnter={e=>e.currentTarget.style.background=B.cream}
+                          onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                          <div style={{ width:8, height:8, borderRadius:"50%", background:b.color, flexShrink:0 }}/>
+                          <div style={{ flex:1 }}>
+                            <div style={{ fontFamily:B.sans, fontWeight:600, fontSize:12, color:B.text }}>{b.name}</div>
+                            <div style={{ fontFamily:B.sans, fontSize:11, color:B.textDim }}>{b.tagline}</div>
+                          </div>
+                          <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
+                            {b.seg.map(s=><span key={s} style={{ fontSize:9, fontWeight:700, color:SEGMENTS[s]?.color, fontFamily:B.sans, background:SEGMENTS[s]?.color+"18", padding:"1px 6px", borderRadius:2 }}>{SEGMENTS[s]?.label}</span>)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ALL SERVICES — grouped mega menu */}
+                {item.key==="services" && (
+                  <div style={{ padding:24 }}>
+                    <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.2, marginBottom:16, fontFamily:B.sans }}>ALL SERVICES — BY CATEGORY</div>
+                    <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:20 }}>
+                      {SERVICE_GROUPS.map(group=>(
+                        <div key={group.id}>
+                          <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:10, paddingBottom:8, borderBottom:`1px solid ${B.borderLight}` }}>
+                            <div style={{ width:6, height:6, borderRadius:"50%", background:group.color, flexShrink:0 }}/>
+                            <span style={{ fontFamily:B.sans, fontSize:10, fontWeight:700, color:group.color, letterSpacing:0.8, textTransform:"uppercase" }}>{group.label}</span>
+                          </div>
+                          {group.services.map(sid=>{
+                            const svc = SERVICES[sid];
+                            if(!svc) return null;
+                            return (
+                              <div key={sid} onClick={()=>{ onNavigate("service",sid); setMegaMenu(null); }}
+                                style={{ padding:"6px 0", cursor:"pointer", display:"flex", alignItems:"center", gap:6 }}
+                                onMouseEnter={e=>e.currentTarget.querySelector("span").style.color=B.orange}
+                                onMouseLeave={e=>e.currentTarget.querySelector("span").style.color=B.text}>
+                                <span style={{ fontFamily:B.sans, fontSize:12, color:B.text, transition:"color 0.14s" }}>{svc.name}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+
+        {/* Right actions */}
+        <div style={{ marginLeft:"auto", display:"flex", gap:10, alignItems:"center" }}>
+          <div style={{ display:"flex", gap:6, padding:"0 16px", borderRight:`1px solid ${B.border}` }}>
+            {Object.values(SEGMENTS).map(s=>(
+              <button key={s.id} onClick={()=>{ setSegment(s.id); onNavigate("home"); }} style={{
+                background: segment===s.id ? B.orange : "transparent",
+                color: segment===s.id ? "#fff" : B.textMid,
+                border:`1px solid ${segment===s.id ? B.orange : B.border}`,
+                borderRadius:3, padding:"3px 10px", fontSize:10, fontWeight:700,
+                cursor:"pointer", fontFamily:B.sans, letterSpacing:0.4, transition:"all 0.15s",
+              }}>{s.label}</button>
+            ))}
+          </div>
+          <Btn variant="outline" color={B.navy} small onClick={()=>onCapture("download")}>
+            <Icon name="download" size={13} color={B.navy} /> Download Guide
+          </Btn>
+          <Btn small onClick={()=>onCapture("consult")}>Talk to a Specialist</Btn>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+/* ─── HOMEPAGE ──────────────────────────────────────────────────────────────── */
+function HomePage({ segment, onNavigate, onCapture }) {
+  const seg = SEGMENTS[segment];
+  const [vis, setVis] = useState(false);
+  useEffect(()=>{ const t=setTimeout(()=>setVis(true),40); return()=>clearTimeout(t); },[segment]);
+
+  const featuredBundle = BUNDLES[seg.bundle];
+
+  return (
+    <div style={{ background:B.cream }}>
+
+      {/* Hero */}
+      <div style={{
+        background: `linear-gradient(108deg, ${B.white} 55%, ${seg.accent}12 100%)`,
+        borderBottom:`1px solid ${B.border}`, padding:"72px 32px 64px",
+      }}>
+        <div style={{ maxWidth:1100, margin:"0 auto", display:"flex", gap:60, alignItems:"flex-start" }}>
+          <div style={{ flex:1, animation: vis ? "fadeUp 0.5s ease" : "none", opacity: vis ? 1 : 0 }}>
+            <div style={{ marginBottom:14 }}>
+              <Pill color={seg.accent}>{seg.full}</Pill>
+            </div>
+            <h1 style={{ fontFamily:B.serif, fontSize:"clamp(30px, 3.8vw, 50px)", color:B.navy, lineHeight:1.15, marginBottom:18, maxWidth:640, fontWeight:600 }}>
+              {seg.hero}
+            </h1>
+            <p style={{ fontFamily:B.sans, fontSize:15, color:B.textMid, maxWidth:520, lineHeight:1.72, marginBottom:30 }}>
+              {seg.sub}
+            </p>
+            <div style={{ display:"flex", gap:12, flexWrap:"wrap" }}>
+              <Btn onClick={()=>onNavigate("bundle",seg.bundle)} color={seg.accent}>
+                {seg.cta} <Icon name="arrow" size={14} color="#fff" />
+              </Btn>
+              <Btn variant="outline" color={seg.accent} onClick={()=>onCapture("download")}>
+                {seg.cta2}
+              </Btn>
+            </div>
+            {/* Trust strip */}
+            <div style={{ display:"flex", gap:36, marginTop:44, flexWrap:"wrap" }}>
+              {[
+                { n:"1,500+", l:"clients across SEA" },
+                { n:"20+",    l:"years in Vietnam HR" },
+                { n:"6",      l:"SEA office locations" },
+                { n:"98%",    l:"compliance record" },
+              ].map((s,i)=>(
+                <div key={i} style={{ borderLeft: i>0 ? `1px solid ${B.border}` : "none", paddingLeft: i>0 ? 28 : 0 }}>
+                  <div style={{ fontFamily:B.serif, fontSize:28, color:seg.accent, fontWeight:600 }}>{s.n}</div>
+                  <div style={{ fontFamily:B.sans, fontSize:11, color:B.textDim }}>{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Featured bundle card */}
+          <div style={{ width:300, flexShrink:0, animation: vis ? "fadeUp 0.5s 0.15s ease both" : "none" }}>
+            <div style={{ background:B.white, border:`1px solid ${B.border}`, borderTop:`3px solid ${featuredBundle.color}`, borderRadius:8, padding:24, boxShadow:B.shadow }}>
+              <div style={{ fontSize:9, fontWeight:700, color:B.textDim, letterSpacing:1.2, marginBottom:10, fontFamily:B.sans }}>RECOMMENDED FOR {seg.label.toUpperCase()}</div>
+              <div style={{ fontFamily:B.serif, fontSize:18, color:B.text, marginBottom:6, lineHeight:1.3 }}>{featuredBundle.name}</div>
+              <div style={{ color:B.textMid, fontSize:11, fontFamily:B.sans, marginBottom:16, lineHeight:1.55 }}>{featuredBundle.tagline}</div>
+              {featuredBundle.outcomes.slice(0,3).map((o,i)=>(
+                <div key={i} style={{ display:"flex", gap:7, marginBottom:7 }}>
+                  <Icon name="check" size={13} color={featuredBundle.color} />
+                  <span style={{ fontFamily:B.sans, fontSize:11, color:B.text, lineHeight:1.45 }}>{o}</span>
+                </div>
+              ))}
+              <div style={{ marginTop:18, paddingTop:16, borderTop:`1px solid ${B.borderLight}` }}>
+                <div style={{ fontSize:9, color:B.textDim, letterSpacing:1, marginBottom:6, fontFamily:B.sans }}>CLIENT OUTCOME</div>
+                <div style={{ fontFamily:B.serif, fontSize:13, color:B.text, fontStyle:"italic", lineHeight:1.5, marginBottom:6 }}>
+                  "{featuredBundle.caseStudy.result}"
+                </div>
+                <div style={{ color:B.textDim, fontSize:10, fontFamily:B.sans }}>{featuredBundle.caseStudy.co}</div>
+              </div>
+              <div style={{ marginTop:16 }}>
+                <Btn onClick={()=>onNavigate("bundle",seg.bundle)} color={featuredBundle.color} small full>
+                  Explore this bundle <Icon name="arrow" size={12} color="#fff" />
+                </Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Problem pathways */}
+      <div style={{ padding:"56px 32px", maxWidth:1100, margin:"0 auto" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:28, flexWrap:"wrap", gap:12 }}>
+          <div>
+            <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.5, marginBottom:8, fontFamily:B.sans }}>HOW CAN WE HELP YOU?</div>
+            <h2 style={{ fontFamily:B.serif, fontSize:32, color:B.navy, fontWeight:600 }}>Find your starting point</h2>
+          </div>
+          <div style={{ color:B.textMid, fontSize:12, fontFamily:B.sans }}>Choose a business challenge — we'll match the right solution bundle.</div>
+        </div>
+
+        <div style={{ border:`1px solid ${B.border}`, borderRadius:8, overflow:"hidden", background:B.white }}>
+          {PROBLEMS.map((p, i)=>{
+            const b = BUNDLES[p.bundle];
+            const isLast = i === PROBLEMS.length - 1;
+            return (
+              <div key={p.id} onClick={()=>onNavigate("bundle",p.bundle)}
+                style={{ borderBottom: isLast ? "none" : `1px solid ${B.border}`, padding:"20px 28px", cursor:"pointer", transition:"background 0.15s", display:"flex", alignItems:"center", gap:32 }}
+                onMouseEnter={e=>e.currentTarget.style.background=B.cream}
+                onMouseLeave={e=>e.currentTarget.style.background=B.white}>
+                {/* Left accent */}
+                <div style={{ width:3, height:36, background:p.col, borderRadius:2, flexShrink:0 }}/>
+                {/* Content */}
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontFamily:B.sans, fontWeight:700, fontSize:13, color:B.text, marginBottom:3 }}>{p.title}</div>
+                  <div style={{ fontFamily:B.sans, fontSize:11, color:B.textMid, lineHeight:1.5 }}>{p.sub}</div>
+                </div>
+                {/* Bundle tag */}
+                <div style={{ flexShrink:0, textAlign:"right" }}>
+                  <div style={{ fontFamily:B.sans, fontSize:10, fontWeight:700, color:p.col, letterSpacing:0.3, marginBottom:2 }}>{b?.name}</div>
+                  <div style={{ fontFamily:B.sans, fontSize:10, color:B.textDim }}>→ View solution</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* All bundles strip — editorial numbered list */}
+      <BundleListSection bundles={BUNDLES} segments={SEGMENTS} onNavigate={onNavigate} />
+
+      {/* Data Intelligence Section */}
+      <DataIntelSection onCapture={onCapture} />
+    </div>
+  );
+}
+
+/* ─── DATA INTELLIGENCE SECTION ─────────────────────────────────────────────── */
+function DataIntelSection({ onCapture }) {
+  const [emailVal, setEmailVal] = useState("");
+
+  // Salary data for inline bar chart
+  const salaryData = [
+    { sector:"Technology",    yoy:12.4, base:2800 },
+    { sector:"Banking / FS",  yoy:10.1, base:2400 },
+    { sector:"Manufacturing", yoy: 8.7, base:1650 },
+    { sector:"FMCG / Retail", yoy: 7.9, base:1920 },
+    { sector:"Logistics",     yoy: 6.3, base:1380 },
+    { sector:"Healthcare",    yoy: 9.2, base:1740 },
+  ];
+  const maxYoy = Math.max(...salaryData.map(d => d.yoy));
+
+  // Recent intelligence articles
+  const articles = [
+    { tag:"LABOR LAW", tagColor:"#2563EB", title:"New 2026 Social Insurance amendments: what HR teams must action before Q3", date:"Feb 2026", mins:6 },
+    { tag:"WORKFORCE",  tagColor:"#059669", title:"Vietnam's engineering talent shortage deepens — hiring timelines up 34% YoY", date:"Jan 2026", mins:8 },
+    { tag:"LEADERSHIP", tagColor:"#7C3AED", title:"C-suite succession gaps in Vietnam: findings from 120 MNC assessments", date:"Dec 2025", mins:5 },
+  ];
+
+  return (
+    <div style={{ background:B.creamMid, borderTop:`1px solid ${B.border}`, borderBottom:`1px solid ${B.border}` }}>
+      <div style={{ maxWidth:1100, margin:"0 auto", padding:"72px 32px" }}>
+
+        {/* ── Mercer Data Panel ─────────────────────────────── */}
+        <div style={{
+          background:B.white,
+          border:`1px solid ${B.border}`,
+          borderRadius:8,
+          overflow:"hidden",
+          marginBottom:20,
+          display:"grid",
+          gridTemplateColumns:"1fr 1.1fr",
+        }}>
+          {/* Left: context + CTA */}
+          <div style={{ padding:"36px 36px 36px 36px", borderRight:`1px solid ${B.border}`, display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
+            <div>
+              <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:18 }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" stroke="#C97B00" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                </svg>
+                <span style={{ fontFamily:B.sans, fontSize:10, fontWeight:700, color:"#C97B00", letterSpacing:1.5 }}>MERCER PARTNER · EXCLUSIVE DATA</span>
+              </div>
+              <h3 style={{ fontFamily:B.serif, fontSize:26, fontWeight:600, color:B.text, lineHeight:1.2, marginBottom:12 }}>
+                Vietnam Salary<br/>Benchmarks 2026
+              </h3>
+              <p style={{ fontFamily:B.sans, fontSize:12, color:B.textMid, lineHeight:1.7, marginBottom:24 }}>
+                Compiled from 500+ companies across 18 industries. Vietnam salary inflation is running at <strong style={{ color:B.text }}>+8.4% YoY</strong> — the highest in SEA. Understand where your compensation stands before your next talent review cycle.
+              </p>
+
+              {/* Key stats row */}
+              <div style={{ display:"flex", gap:0, marginBottom:28, borderTop:`1px solid ${B.border}`, borderBottom:`1px solid ${B.border}`, padding:"14px 0" }}>
+                {[
+                  { val:"500+", lbl:"companies surveyed" },
+                  { val:"18", lbl:"industries covered" },
+                  { val:"+8.4%", lbl:"avg YoY inflation" },
+                ].map((s, i) => (
+                  <div key={i} style={{ flex:1, paddingRight: i < 2 ? 16 : 0, borderRight: i < 2 ? `1px solid ${B.border}` : "none", paddingLeft: i > 0 ? 16 : 0 }}>
+                    <div style={{ fontFamily:B.serif, fontSize:22, fontWeight:700, color:B.orange, lineHeight:1 }}>{s.val}</div>
+                    <div style={{ fontFamily:B.sans, fontSize:10, color:B.textDim, marginTop:4, lineHeight:1.4 }}>{s.lbl}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <button
+                onClick={() => onCapture("download")}
+                style={{
+                  background:B.navy, color:B.white, border:"none",
+                  borderRadius:4, padding:"11px 22px",
+                  fontFamily:B.sans, fontSize:12, fontWeight:600,
+                  cursor:"pointer", display:"flex", alignItems:"center", gap:8,
+                  letterSpacing:0.3, transition:"background 0.15s",
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = B.navyLight}
+                onMouseLeave={e => e.currentTarget.style.background = B.navy}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="11" width="18" height="11" rx="2" stroke="#fff" strokeWidth="1.8" fill="none"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
+                </svg>
+                Access the full report
+              </button>
+              <span style={{ fontFamily:B.sans, fontSize:10, color:B.textDim }}>PDF · 48 pages · Free for HR leaders</span>
+            </div>
+          </div>
+
+          {/* Right: Inline bar chart */}
+          <div style={{ padding:"36px 36px", background:B.cream }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:4 }}>
+              <div style={{ fontFamily:B.sans, fontSize:11, fontWeight:700, color:B.text, letterSpacing:0.3 }}>Salary increase by sector — 2026 YoY (%)</div>
+              <div style={{ fontFamily:B.sans, fontSize:9, color:B.textDim }}>Source: Mercer / Talentnet 2026</div>
+            </div>
+            <div style={{ fontFamily:B.sans, fontSize:10, color:B.textDim, marginBottom:20 }}>Manager-level benchmarks, VND-based, 25th–75th percentile</div>
+
+            {/* Bars */}
+            <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+              {salaryData.map((d, i) => (
+                <div key={i}>
+                  <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
+                    <span style={{ fontFamily:B.sans, fontSize:11, color:B.text }}>{d.sector}</span>
+                    <span style={{ fontFamily:B.sans, fontSize:11, fontWeight:700, color: d.yoy >= 10 ? B.orange : B.text }}>{d.yoy}%</span>
+                  </div>
+                  <div style={{ height:6, background:B.border, borderRadius:3, overflow:"hidden" }}>
+                    <div style={{
+                      height:"100%",
+                      width:`${(d.yoy / maxYoy) * 100}%`,
+                      background: d.yoy >= 10 ? B.orange : d.yoy >= 8 ? "#E8A96B" : "#C8B89A",
+                      borderRadius:3,
+                      transition:"width 0.6s ease",
+                    }}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Reference line note */}
+            <div style={{ marginTop:18, display:"flex", alignItems:"center", gap:8 }}>
+              <div style={{ width:20, height:2, background:B.textDim, borderRadius:1 }}/>
+              <span style={{ fontFamily:B.sans, fontSize:10, color:B.textDim }}>SEA average: +5.9% · Vietnam market premium: +2.5pts</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Vietnam HR Intelligence ───────────────────────── */}
+        <div style={{ background:B.white, border:`1px solid ${B.border}`, borderRadius:8, overflow:"hidden" }}>
+          {/* Header bar */}
+          <div style={{
+            borderBottom:`1px solid ${B.border}`,
+            padding:"16px 28px",
+            display:"flex", justifyContent:"space-between", alignItems:"center",
+          }}>
+            <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M4 4h16v2H4zM4 8h10v2H4zM4 12h16v2H4zM4 16h10v2H4z" fill={B.navy} opacity="0.7"/>
+              </svg>
+              <span style={{ fontFamily:B.sans, fontSize:12, fontWeight:700, color:B.text, letterSpacing:0.3 }}>Vietnam HR Intelligence</span>
+              <span style={{ fontFamily:B.sans, fontSize:10, color:B.textDim, background:B.creamMid, padding:"2px 8px", borderRadius:10 }}>Monthly briefing</span>
+            </div>
+            <div style={{ display:"flex", gap:24, alignItems:"center" }}>
+              <span style={{ fontFamily:B.sans, fontSize:11, color:B.textDim }}>4,200+ subscribers · Next issue: Mar 15</span>
+              <button
+                onClick={() => onCapture("newsletter")}
+                style={{
+                  background:"transparent", border:`1.5px solid ${B.navy}`,
+                  color:B.navy, borderRadius:4, padding:"7px 16px",
+                  fontFamily:B.sans, fontSize:11, fontWeight:600,
+                  cursor:"pointer", letterSpacing:0.3, transition:"all 0.15s",
+                }}
+                onMouseEnter={e => { e.currentTarget.style.background=B.navy; e.currentTarget.style.color="#fff"; }}
+                onMouseLeave={e => { e.currentTarget.style.background="transparent"; e.currentTarget.style.color=B.navy; }}
+              >
+                Subscribe →
+              </button>
+            </div>
+          </div>
+
+          {/* Article list */}
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)" }}>
+            {articles.map((a, i) => (
+              <div
+                key={i}
+                style={{
+                  padding:"24px 28px",
+                  borderRight: i < articles.length - 1 ? `1px solid ${B.border}` : "none",
+                  cursor:"pointer",
+                  transition:"background 0.15s",
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = B.cream}
+                onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+              >
+                <div style={{
+                  display:"inline-block",
+                  fontFamily:B.sans, fontSize:9, fontWeight:700,
+                  color: a.tagColor, letterSpacing:1.2,
+                  marginBottom:10,
+                }}>
+                  {a.tag}
+                </div>
+                <p style={{
+                  fontFamily:B.sans, fontSize:13, fontWeight:600,
+                  color:B.text, lineHeight:1.55, marginBottom:14,
+                }}>
+                  {a.title}
+                </p>
+                <div style={{ display:"flex", gap:12, alignItems:"center" }}>
+                  <span style={{ fontFamily:B.sans, fontSize:10, color:B.textDim }}>{a.date}</span>
+                  <span style={{ color:B.border }}>·</span>
+                  <span style={{ fontFamily:B.sans, fontSize:10, color:B.textDim }}>{a.mins} min read</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+/* ─── BUNDLE LIST SECTION ────────────────────────────────────────────────────── */
+function BundleListSection({ bundles, segments, onNavigate }) {
+  const [hovered, setHovered] = useState(null);
+  const list = Object.values(bundles);
+
+  const SEG_LABELS = { fdi:"FDI", mnc:"MNC", local:"Local" };
+
+  return (
+    <div style={{ background:B.navy, padding:"72px 32px" }}>
+      <div style={{ maxWidth:1100, margin:"0 auto" }}>
+
+        {/* Header */}
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-end", marginBottom:52, flexWrap:"wrap", gap:16 }}>
+          <div>
+            <div style={{ fontSize:10, fontWeight:700, color:B.orange, letterSpacing:2, marginBottom:10, fontFamily:B.sans }}>
+              INTEGRATED SOLUTIONS
+            </div>
+            <h2 style={{ fontFamily:B.serif, fontSize:"clamp(28px, 3vw, 42px)", color:B.white, fontWeight:600, lineHeight:1.1 }}>
+              Our solution bundles
+            </h2>
+          </div>
+          <p style={{ color:"#7a98ba", fontSize:13, fontFamily:B.sans, maxWidth:340, lineHeight:1.6, textAlign:"right" }}>
+            Each bundle is a set of services designed to work together — solving a specific business situation, not just delivering individual outputs.
+          </p>
+        </div>
+
+        {/* List rows */}
+        <div style={{ borderTop:`1px solid rgba(255,255,255,0.1)` }}>
+          {list.map((b, i) => {
+            const isHov = hovered === b.id;
+            return (
+              <div
+                key={b.id}
+                onClick={() => onNavigate("bundle", b.id)}
+                onMouseEnter={() => setHovered(b.id)}
+                onMouseLeave={() => setHovered(null)}
+                style={{
+                  borderBottom:`1px solid rgba(255,255,255,0.08)`,
+                  padding: isHov ? "28px 0" : "22px 0",
+                  cursor:"pointer",
+                  transition:"padding 0.2s ease",
+                  display:"flex", alignItems:"center", gap:32,
+                }}
+              >
+                {/* Number */}
+                <div style={{
+                  fontFamily: B.serif,
+                  fontSize: isHov ? 42 : 34,
+                  fontWeight:600,
+                  color: isHov ? B.orange : "rgba(255,255,255,0.15)",
+                  width:56, flexShrink:0, lineHeight:1,
+                  transition:"all 0.2s ease",
+                }}>
+                  {String(i + 1).padStart(2, "0")}
+                </div>
+
+                {/* Main content */}
+                <div style={{ flex:1 }}>
+                  <div style={{ display:"flex", alignItems:"baseline", gap:16, flexWrap:"wrap" }}>
+                    <h3 style={{
+                      fontFamily:B.serif, fontWeight:600,
+                      fontSize: isHov ? 26 : 22,
+                      color: B.white,
+                      transition:"font-size 0.2s ease",
+                      lineHeight:1.2,
+                    }}>
+                      {b.name}
+                    </h3>
+                    {/* Segment tags — text only, no rainbow */}
+                    <div style={{ display:"flex", gap:6 }}>
+                      {b.seg.map(s => (
+                        <span key={s} style={{
+                          fontSize:9, fontWeight:700, letterSpacing:1,
+                          color: isHov ? B.orange : "#5a78a0",
+                          fontFamily:B.sans,
+                          textTransform:"uppercase",
+                          transition:"color 0.2s",
+                        }}>
+                          {SEG_LABELS[s]}{b.seg.indexOf(s) < b.seg.length - 1 ? " ·" : ""}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Tagline — only shows on hover */}
+                  <div style={{
+                    maxHeight: isHov ? 40 : 0,
+                    overflow:"hidden",
+                    transition:"max-height 0.25s ease",
+                  }}>
+                    <p style={{
+                      fontFamily:B.sans, fontSize:13, color:"#a0bdd4",
+                      lineHeight:1.6, marginTop:8,
+                    }}>
+                      {b.tagline}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Services count + arrow */}
+                <div style={{ display:"flex", alignItems:"center", gap:24, flexShrink:0 }}>
+                  <div style={{ textAlign:"right" }}>
+                    <div style={{ fontFamily:B.sans, fontSize:11, color:"#5a78a0", marginBottom:2 }}>
+                      {b.services.length} services
+                    </div>
+                    <div style={{
+                      fontSize:10, fontWeight:700, letterSpacing:0.8,
+                      color: isHov ? B.orange : "transparent",
+                      fontFamily:B.sans,
+                      transition:"color 0.2s",
+                    }}>
+                      EXPLORE →
+                    </div>
+                  </div>
+
+                  {/* Arrow circle */}
+                  <div style={{
+                    width:40, height:40, borderRadius:"50%",
+                    border:`1.5px solid ${isHov ? B.orange : "rgba(255,255,255,0.15)"}`,
+                    display:"flex", alignItems:"center", justifyContent:"center",
+                    transition:"all 0.2s ease",
+                    background: isHov ? B.orange : "transparent",
+                    flexShrink:0,
+                  }}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <line x1="5" y1="12" x2="19" y2="12" stroke={isHov ? "#fff" : "rgba(255,255,255,0.4)"} strokeWidth="1.8" strokeLinecap="round"/>
+                      <polyline points="12 5 19 12 12 19" stroke={isHov ? "#fff" : "rgba(255,255,255,0.4)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Footer note */}
+        <div style={{
+          marginTop:40, paddingTop:32,
+          borderTop:`1px solid rgba(255,255,255,0.08)`,
+          display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16,
+        }}>
+          <p style={{ fontFamily:B.sans, fontSize:12, color:"#5a78a0", lineHeight:1.6 }}>
+            Not sure which bundle fits your situation? Our advisors will scope the right combination for you.
+          </p>
+          <button
+            onClick={() => {}}
+            style={{
+              background:"transparent", border:`1.5px solid rgba(255,255,255,0.25)`,
+              borderRadius:4, padding:"10px 22px", color:B.white,
+              fontFamily:B.sans, fontSize:12, fontWeight:600,
+              cursor:"pointer", letterSpacing:0.4, transition:"all 0.18s",
+            }}
+            onMouseEnter={e=>{ e.currentTarget.style.borderColor=B.orange; e.currentTarget.style.color=B.orange; }}
+            onMouseLeave={e=>{ e.currentTarget.style.borderColor="rgba(255,255,255,0.25)"; e.currentTarget.style.color=B.white; }}
+          >
+            Speak to a specialist →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── BUNDLE PAGE ─────────────────────────────────────────────────────────────  */
+function BundlePage({ bundleId, segment, onNavigate, onCapture }) {
+  const b = BUNDLES[bundleId]; if(!b) return null;
+  const [vis, setVis] = useState(false);
+  useEffect(()=>{ const t=setTimeout(()=>setVis(true),40); return()=>clearTimeout(t); },[bundleId]);
+  const bundleSvcs = b.services.map(sid=>[sid,SERVICES[sid]]).filter(([,s])=>s);
+  const otherBundles = Object.values(BUNDLES).filter(rb=>rb.id!==b.id).slice(0,3);
+
+  return (
+    <div style={{ background:B.cream }}>
+      {/* Breadcrumb */}
+      <div style={{ background:B.white, borderBottom:`1px solid ${B.border}`, padding:"10px 32px" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto" }}>
+          <span style={{ fontFamily:B.sans, fontSize:11, color:B.textDim }}>
+            <span style={{ cursor:"pointer", color:B.orange }} onClick={()=>onNavigate("home")}>Home</span>
+            {" / "}
+            <span style={{ cursor:"pointer", color:B.orange }} onClick={()=>onNavigate("bundles")}>Our Solutions</span>
+            {" / "}{b.name}
+          </span>
+        </div>
+      </div>
+
+      {/* Hero */}
+      <div style={{ background:B.white, borderBottom:`1px solid ${B.border}`, padding:"52px 32px 44px" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto", display:"flex", gap:48, alignItems:"flex-start", flexWrap:"wrap" }}>
+          <div style={{ flex:1, minWidth:320, animation: vis ? "fadeUp 0.4s ease" : "none" }}>
+            <div style={{ display:"flex", gap:7, marginBottom:14, flexWrap:"wrap" }}>
+              <Pill color={b.color}>Solution Bundle</Pill>
+              {b.seg.map(s=><Pill key={s} color={SEGMENTS[s]?.color}>{SEGMENTS[s]?.label}</Pill>)}
+            </div>
+            <h1 style={{ fontFamily:B.serif, fontSize:"clamp(26px, 3vw, 42px)", color:B.navy, lineHeight:1.15, marginBottom:12, fontWeight:600 }}>{b.name}</h1>
+            <p style={{ fontFamily:B.sans, fontSize:15, color:B.textMid, maxWidth:520, lineHeight:1.7, marginBottom:28 }}>{b.tagline}</p>
+            <div style={{ display:"flex", gap:10 }}>
+              <Btn color={b.color} onClick={()=>onCapture("consult")}>Talk to our advisor <Icon name="arrow" size={14} color="#fff" /></Btn>
+              <Btn variant="outline" color={b.color} onClick={()=>onCapture("download")}>Download bundle overview</Btn>
+            </div>
+          </div>
+
+          {/* Outcomes */}
+          <div style={{ display:"flex", flexDirection:"column", gap:10, minWidth:260, maxWidth:320 }}>
+            {b.outcomes.map((o,i)=>(
+              <div key={i} style={{ background:b.lightColor, border:`1px solid ${b.color}30`, borderRadius:6, padding:"12px 16px", display:"flex", gap:10, alignItems:"flex-start" }}>
+                <Icon name="check" size={15} color={b.color} />
+                <span style={{ fontFamily:B.sans, fontSize:12, color:B.text, lineHeight:1.5 }}>{o}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth:1100, margin:"0 auto", padding:"48px 32px" }}>
+        {/* Services included */}
+        <div style={{ marginBottom:48 }}>
+          <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.5, marginBottom:8, fontFamily:B.sans }}>WHAT'S INCLUDED</div>
+          <h2 style={{ fontFamily:B.serif, fontSize:26, color:B.navy, marginBottom:20, fontWeight:600 }}>Services in this bundle</h2>
+          <div style={{ border:`1px solid ${B.border}`, borderRadius:8, overflow:"hidden", background:B.white }}>
+            {bundleSvcs.map(([sid,svc], i)=>(
+              <div key={sid} onClick={()=>onNavigate("service",sid)}
+                style={{ borderBottom: i < bundleSvcs.length-1 ? `1px solid ${B.border}` : "none", padding:"18px 24px", cursor:"pointer", display:"flex", alignItems:"center", gap:24, transition:"background 0.14s" }}
+                onMouseEnter={e=>e.currentTarget.style.background=B.cream}
+                onMouseLeave={e=>e.currentTarget.style.background=B.white}>
+                {/* Row number */}
+                <div style={{ fontFamily:B.serif, fontSize:15, color:"rgba(0,0,0,0.18)", fontWeight:600, width:24, flexShrink:0, textAlign:"right" }}>{String(i+1).padStart(2,"0")}</div>
+                {/* Content */}
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontFamily:B.sans, fontWeight:700, fontSize:13, color:B.text }}>{svc.name}</div>
+                  <div style={{ fontFamily:B.sans, fontSize:11, color:B.textDim, marginTop:2 }}>{svc.cat}</div>
+                </div>
+                {/* Arrow */}
+                <div style={{ fontFamily:B.sans, fontSize:11, color:b.color, fontWeight:600, flexShrink:0 }}>View →</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Case study */}
+        <div style={{ background:B.navy, borderRadius:8, padding:32, marginBottom:48, display:"flex", gap:32, alignItems:"center", flexWrap:"wrap" }}>
+          <div style={{ flex:1, minWidth:260 }}>
+            <div style={{ fontSize:9, fontWeight:700, color:B.orangeMid, letterSpacing:1.5, marginBottom:10, fontFamily:B.sans }}>CLIENT CASE STUDY</div>
+            <h3 style={{ fontFamily:B.serif, fontSize:22, color:B.white, marginBottom:8, fontWeight:600, lineHeight:1.3 }}>"{b.caseStudy.result}"</h3>
+            <div style={{ color:"#a0bdd4", fontSize:12, fontFamily:B.sans }}>{b.caseStudy.co} · {b.caseStudy.size}</div>
+          </div>
+          <Btn variant="outline" color={B.white} onClick={()=>onCapture("consult")}>Get similar results →</Btn>
+        </div>
+
+        {/* Other bundles */}
+        <div>
+          <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.5, marginBottom:16, fontFamily:B.sans }}>OTHER SOLUTIONS YOU MAY NEED</div>
+          <div style={{ border:`1px solid ${B.border}`, borderRadius:8, overflow:"hidden", background:B.white }}>
+            {otherBundles.map((rb, i)=>(
+              <div key={rb.id} onClick={()=>onNavigate("bundle",rb.id)}
+                style={{ borderBottom: i < otherBundles.length-1 ? `1px solid ${B.border}` : "none", padding:"20px 28px", cursor:"pointer", display:"flex", alignItems:"center", gap:20, transition:"background 0.14s" }}
+                onMouseEnter={e=>e.currentTarget.style.background=B.cream}
+                onMouseLeave={e=>e.currentTarget.style.background=B.white}>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontFamily:B.sans, fontWeight:700, fontSize:13, color:B.text, marginBottom:4 }}>{rb.name}</div>
+                  <div style={{ fontFamily:B.sans, fontSize:11, color:B.textMid, lineHeight:1.5 }}>{rb.tagline}</div>
+                </div>
+                <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
+                  {rb.seg.map(s=>(
+                    <span key={s} style={{ fontFamily:B.sans, fontSize:9, fontWeight:700, color:SEGMENTS[s]?.color, background:SEGMENTS[s]?.color+"15", padding:"2px 7px", borderRadius:2, letterSpacing:0.5 }}>{SEGMENTS[s]?.label}</span>
+                  ))}
+                  <span style={{ fontFamily:B.sans, fontSize:11, color:B.navy, fontWeight:600, marginLeft:8 }}>Explore →</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── SERVICE PAGE ──────────────────────────────────────────────────────────── */
+function ServicePage({ serviceId, segment, onNavigate, onCapture }) {
+  const svc = SERVICES[serviceId]; if(!svc) return null;
+  const relBundles = svc.bundles.map(bid=>BUNDLES[bid]).filter(Boolean);
+  const relServices = Object.entries(SERVICES).filter(([k,v])=>k!==serviceId&&v.bundles.some(b=>svc.bundles.includes(b))).slice(0,4);
+
+  return (
+    <div style={{ background:B.cream }}>
+      {/* Bundle context bar */}
+      {relBundles.length>0 && (
+        <div style={{ background:relBundles[0].lightColor, borderBottom:`1px solid ${relBundles[0].color}30`, padding:"10px 32px" }}>
+          <div style={{ maxWidth:1100, margin:"0 auto", display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
+            <span style={{ fontFamily:B.sans, fontSize:11, color:B.textMid }}>This service is part of:</span>
+            {relBundles.map(b=>(
+              <span key={b.id} style={{ fontFamily:B.sans, fontSize:11, color:b.color, fontWeight:700, cursor:"pointer", textDecoration:"underline", textUnderlineOffset:3 }}
+                onClick={()=>onNavigate("bundle",b.id)}>{b.name}</span>
+            ))}
+            <span style={{ marginLeft:"auto", fontFamily:B.sans, fontSize:11, color:B.textMid }}>
+              These services work better together →
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div style={{ background:B.white, borderBottom:`1px solid ${B.border}`, padding:"48px 32px 40px" }}>
+        <div style={{ maxWidth:900, margin:"0 auto" }}>
+          <div style={{ display:"inline-flex", alignItems:"center", gap:8, marginBottom:16 }}>
+            <Pill color={B.textDim} bg={B.creamMid}>{svc.cat}</Pill>
+          </div>
+          <h1 style={{ fontFamily:B.serif, fontSize:"clamp(24px, 2.8vw, 38px)", color:B.navy, marginBottom:12, fontWeight:600 }}>{svc.name}</h1>
+          <p style={{ fontFamily:B.sans, fontSize:14, color:B.textMid, lineHeight:1.7, maxWidth:520, marginBottom:28 }}>
+            A core Talentnet capability — available standalone or as part of a recommended bundle for greater impact.
+          </p>
+          <div style={{ display:"flex", gap:10 }}>
+            <Btn onClick={()=>onCapture("consult")}>Discuss this service <Icon name="arrow" size={14} color="#fff" /></Btn>
+            {relBundles[0] && (
+              <Btn variant="outline" color={relBundles[0].color} onClick={()=>onNavigate("bundle",relBundles[0].id)}>
+                See in {relBundles[0].name} bundle
+              </Btn>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth:900, margin:"0 auto", padding:"40px 32px" }}>
+        {relBundles.map(b=>(
+          <div key={b.id} style={{ background:b.lightColor, border:`1.5px dashed ${b.color}60`, borderRadius:8, padding:24, marginBottom:16 }}>
+            <div style={{ display:"flex", gap:20, alignItems:"center", flexWrap:"wrap" }}>
+              <div style={{ flex:1 }}>
+                <div style={{ fontFamily:B.sans, fontSize:9, fontWeight:700, color:b.color, letterSpacing:1.5, marginBottom:6 }}>BETTER TOGETHER</div>
+                <div style={{ fontFamily:B.serif, fontSize:17, color:B.text, marginBottom:4, fontWeight:600 }}>
+                  {svc.name} is included in the {b.name} bundle
+                </div>
+                <div style={{ color:B.textMid, fontSize:12, fontFamily:B.sans }}>{b.tagline}</div>
+              </div>
+              <Btn color={b.color} small onClick={()=>onNavigate("bundle",b.id)}>
+                See full bundle <Icon name="arrow" size={12} color="#fff" />
+              </Btn>
+            </div>
+          </div>
+        ))}
+
+        {relServices.length>0 && (
+          <div style={{ marginTop:36 }}>
+            <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.5, marginBottom:16, fontFamily:B.sans }}>OFTEN COMBINED WITH THIS SERVICE</div>
+            <div style={{ border:`1px solid ${B.border}`, borderRadius:8, overflow:"hidden", background:B.white }}>
+              {relServices.map(([sid,s], i)=>(
+                <div key={sid} onClick={()=>onNavigate("service",sid)}
+                  style={{ borderBottom: i < relServices.length-1 ? `1px solid ${B.border}` : "none", padding:"16px 24px", cursor:"pointer", display:"flex", alignItems:"center", gap:20, transition:"background 0.14s" }}
+                  onMouseEnter={e=>e.currentTarget.style.background=B.cream}
+                  onMouseLeave={e=>e.currentTarget.style.background=B.white}>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontFamily:B.sans, fontWeight:600, fontSize:13, color:B.text }}>{s.name}</div>
+                    <div style={{ fontFamily:B.sans, fontSize:11, color:B.textDim, marginTop:2 }}>{s.cat}</div>
+                  </div>
+                  <span style={{ color:B.orange, fontSize:11, fontFamily:B.sans, fontWeight:600, flexShrink:0 }}>View service →</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── INSIGHTS PAGE ─────────────────────────────────────────────────────────── */
+function InsightsPage({ segment, onCapture }) {
+  const [filter, setFilter] = useState("all");
+  const articles = [
+    { title:"Vietnam Salary Benchmarks 2026: What the Mercer Data Reveals",          tag:"Compensation", date:"Feb 2026", gated:true,  icon:"rewards",     read:"8 min" },
+    { title:"FDI Market Entry Checklist: HR & Compliance for Vietnam 2026",           tag:"Compliance",   date:"Jan 2026", gated:false, icon:"entry",       read:"6 min" },
+    { title:"Why Vietnam's Talent Market Is Getting Harder to Navigate",              tag:"Talent",       date:"Mar 2026", gated:false, icon:"scale",       read:"5 min" },
+    { title:"HR Cost Efficiency: How Top Vietnamese Corporates Are Doing More With Less", tag:"Operations", date:"Jan 2026", gated:false, icon:"ops",       read:"7 min" },
+    { title:"Leadership Localisation: The MNC Imperative in Vietnam",                 tag:"Leadership",   date:"Feb 2026", gated:true,  icon:"leadership",  read:"9 min" },
+    { title:"The Case for Bundled HR: Why Integrated Solutions Outperform",           tag:"Strategy",     date:"Dec 2025", gated:false, icon:"news",        read:"5 min" },
+  ];
+  const tagColors = { Compensation:"#2A7A5A", Compliance:"#1B7E9A", Talent:B.orange, Operations:B.navy, Leadership:"#6B3FA0", Strategy:"#B05020" };
+  const filtered = articles.filter(a=>filter==="all"||a.tag===filter);
+
+  return (
+    <div style={{ background:B.cream }}>
+      <div style={{ background:B.white, borderBottom:`1px solid ${B.border}`, padding:"52px 32px 40px" }}>
+        <div style={{ maxWidth:1100, margin:"0 auto" }}>
+          <div style={{ fontSize:10, fontWeight:700, color:B.textDim, letterSpacing:1.5, marginBottom:8, fontFamily:B.sans }}>THOUGHT LEADERSHIP</div>
+          <h1 style={{ fontFamily:B.serif, fontSize:38, color:B.navy, marginBottom:10, fontWeight:600 }}>Vietnam HR Intelligence</h1>
+          <p style={{ fontFamily:B.sans, fontSize:14, color:B.textMid }}>Proprietary data and analysis for business leaders operating in Vietnam.</p>
+        </div>
+      </div>
+
+      <div style={{ maxWidth:1100, margin:"0 auto", padding:"48px 32px" }}>
+        {/* Mercer */}
+        <div style={{ background:B.white, border:`1px solid #F0D080`, borderTop:`3px solid #F5A020`, borderRadius:8, padding:32, marginBottom:40, display:"flex", gap:32, alignItems:"center", flexWrap:"wrap" }}>
+          <div style={{ flex:1 }}>
+            <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:10 }}>
+              <Icon name="star" size={16} color="#F5A020" />
+              <span style={{ fontFamily:B.sans, fontSize:10, fontWeight:700, color:"#F5A020", letterSpacing:1 }}>MERCER PARTNER · EXCLUSIVE DATA</span>
+            </div>
+            <h2 style={{ fontFamily:B.serif, fontSize:26, color:B.text, marginBottom:8, fontWeight:600 }}>Mercer Vietnam Salary Benchmarks 2026</h2>
+            <p style={{ fontFamily:B.sans, fontSize:13, color:B.textMid, lineHeight:1.65, marginBottom:0 }}>
+              Data from 500+ companies across 18 industries. Vietnam salary inflation at +8.4% — understand where your comp stands before you lose your next key hire.
+            </p>
+          </div>
+          <div>
+            <div style={{ display:"flex", gap:16, marginBottom:16 }}>
+              {["500+ companies","18 industries","+8.4% inflation"].map(s=>(
+                <div key={s} style={{ textAlign:"center" }}>
+                  <div style={{ fontFamily:B.serif, fontSize:18, color:"#F5A020", fontWeight:600 }}>{s.split(" ")[0]}</div>
+                  <div style={{ fontFamily:B.sans, fontSize:10, color:B.textDim }}>{s.split(" ").slice(1).join(" ")}</div>
+                </div>
+              ))}
+            </div>
+            <Btn color="#F5A020" onClick={()=>onCapture("download")}>
+              Access Mercer data <Icon name="lock" size={13} color="#fff" />
+            </Btn>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div style={{ display:"flex", gap:8, marginBottom:24, flexWrap:"wrap" }}>
+          {["all","Compensation","Compliance","Talent","Operations","Leadership","Strategy"].map(f=>(
+            <button key={f} onClick={()=>setFilter(f)} style={{
+              background: filter===f ? B.navy : B.white,
+              color: filter===f ? B.white : B.textMid,
+              border:`1px solid ${filter===f ? B.navy : B.border}`,
+              borderRadius:20, padding:"5px 14px", fontSize:11,
+              fontFamily:B.sans, fontWeight:600, cursor:"pointer", transition:"all 0.14s",
+            }}>{f==="all"?"All Topics":f}</button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:16 }}>
+          {filtered.map((a,i)=>{
+            const col = tagColors[a.tag]||B.navy;
+            return (
+              <div key={i} style={{ background:B.white, border:`1px solid ${B.border}`, borderRadius:8, padding:22, transition:"all 0.16s", cursor:"pointer" }}
+                onMouseEnter={e=>{ e.currentTarget.style.boxShadow=B.shadow; }}
+                onMouseLeave={e=>{ e.currentTarget.style.boxShadow="none"; }}>
+                <div style={{ display:"flex", gap:7, marginBottom:14, alignItems:"center" }}>
+                  <Pill color={col}>{a.tag}</Pill>
+                  {a.gated && <Pill color="#F5A020" bg="#FEF9EC">Premium</Pill>}
+                </div>
+                <div style={{ fontFamily:B.sans, fontWeight:700, fontSize:13, color:B.text, lineHeight:1.5, marginBottom:10 }}>{a.title}</div>
+                <div style={{ display:"flex", gap:12, alignItems:"center", marginTop:"auto", paddingTop:14, borderTop:`1px solid ${B.borderLight}` }}>
+                  <span style={{ color:B.textDim, fontSize:10, fontFamily:B.sans }}>{a.date}</span>
+                  <span style={{ color:B.textDim, fontSize:10, fontFamily:B.sans }}>{a.read} read</span>
+                  <span onClick={()=>a.gated&&onCapture("download")} style={{ marginLeft:"auto", color:col, fontSize:11, fontFamily:B.sans, fontWeight:700, cursor:"pointer" }}>
+                    {a.gated?"Unlock →":"Read →"}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── ROOT ──────────────────────────────────────────────────────────────────── */
+function App() {
+  const [segment, setSegment] = useState("fdi");
+  const [page, setPage] = useState({ view:"home", id:null });
+  const [capture, setCapture] = useState(null);
+  const [viewedSvcs, setViewedSvcs] = useState(new Set());
+  const [bundlePanel, setBundlePanel] = useState(null);
+  const [dismissed, setDismissed] = useState(new Set());
+
+  const navigate = useCallback((view, id=null)=>{
+    setPage({ view, id });
+    window.scrollTo({ top:0, behavior:"smooth" });
+    if(view==="service"&&id){
+      setViewedSvcs(prev=>{
+        const next = new Set(prev);
+        next.add(id);
+        const svc = SERVICES[id];
+        if(svc){
+          for(const bid of svc.bundles){
+            const overlap = (BUNDLES[bid]?.services||[]).filter(s=>next.has(s));
+            if(overlap.length>=2 && !dismissed.has(bid)){
+              setTimeout(()=>setBundlePanel(bid), 800);
+              break;
+            }
+          }
+        }
+        return next;
+      });
+    }
+  },[dismissed]);
+
+  const handleCapture = useCallback((type)=>setCapture(type),[]);
+  const dismissPanel = ()=>{ if(bundlePanel){ setDismissed(p=>new Set([...p,bundlePanel])); setBundlePanel(null); }};
+
+  return (
+    <>
+      <GlobalStyles />
+      <div style={{ background:B.cream, minHeight:"100vh", fontFamily:B.sans }}>
+        <Nav segment={segment} setSegment={(s)=>{ setSegment(s); setPage({view:"home",id:null}); }} onNavigate={navigate} onCapture={handleCapture} />
+        {page.view==="home"     && <HomePage     segment={segment} onNavigate={navigate} onCapture={handleCapture} />}
+        {page.view==="bundle"   && <BundlePage   bundleId={page.id} segment={segment} onNavigate={navigate} onCapture={handleCapture} />}
+        {page.view==="service"  && <ServicePage  serviceId={page.id} segment={segment} onNavigate={navigate} onCapture={handleCapture} />}
+        {page.view==="insights" && <InsightsPage segment={segment} onCapture={handleCapture} />}
+        {bundlePanel && !dismissed.has(bundlePanel) && <BundleRecoPanel bundleId={bundlePanel} onNavigate={navigate} onDismiss={dismissPanel} />}
+        <Chatbot onNavigate={navigate} onCapture={handleCapture} />
+        {capture && <CaptureModal type={capture} onClose={()=>setCapture(null)} onSubmit={()=>setCapture(null)} />}
+
+        <footer style={{ background:B.navy, borderTop:`3px solid ${B.orange}`, padding:"32px", display:"flex", gap:24, alignItems:"center", flexWrap:"wrap", justifyContent:"space-between" }}>
+          <div>
+            <svg width="127" height="31" viewBox="0 0 127 31" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ height:24, width:"auto", display:"block", filter:"brightness(0) invert(1)" }}>
+          <path d="M8.13755 16.4568H10.9721C11.0456 16.4568 11.1163 16.4279 11.1687 16.3763C11.2211 16.3247 11.2512 16.2546 11.2524 16.181V12.6638C11.2524 12.5895 11.2228 12.5182 11.1703 12.4656C11.1177 12.4131 11.0464 12.3835 10.9721 12.3835H8.13755C8.10074 12.3835 8.06429 12.3763 8.03029 12.3622C7.99628 12.3481 7.96538 12.3275 7.93936 12.3014C7.91333 12.2754 7.89268 12.2445 7.8786 12.2105C7.86451 12.1765 7.85726 12.1401 7.85726 12.1032V7.41066C7.85726 7.33632 7.82773 7.26503 7.77517 7.21247C7.7226 7.1599 7.65131 7.13037 7.57697 7.13037H6.09867C6.02736 7.13022 5.95868 7.15726 5.9066 7.20597C5.85453 7.25469 5.82298 7.32142 5.81838 7.39258C5.67246 9.3308 4.80259 11.1432 3.38167 12.4694C2.48529 13.3148 1.40054 13.9347 0.217115 14.2777C0.153822 14.2932 0.0977533 14.33 0.0582632 14.3818C0.0187731 14.4336 -0.0017503 14.4974 0.000117049 14.5626V16.2036C0.000112131 16.2402 0.00739209 16.2764 0.0215326 16.3102C0.0356731 16.344 0.0563913 16.3746 0.0824795 16.4002C0.108568 16.4259 0.139504 16.4461 0.173485 16.4597C0.207467 16.4733 0.243813 16.48 0.280406 16.4794H3.09234C3.12953 16.4794 3.16635 16.4868 3.20066 16.5011C3.23496 16.5155 3.26606 16.5366 3.29215 16.5631C3.31824 16.5896 3.33879 16.621 3.35261 16.6555C3.36642 16.6901 3.37323 16.727 3.37263 16.7642C3.37263 21.2533 3.37263 25.6928 3.37263 26.0002C3.75238 30.2904 7.039 30.973 8.74786 30.973C9.51089 30.9738 10.2708 30.875 11.0083 30.6792C11.0684 30.664 11.1216 30.6289 11.1593 30.5797C11.1971 30.5305 11.2171 30.47 11.2162 30.408V27.2208C11.2156 27.183 11.2075 27.1457 11.1924 27.1111C11.1772 27.0764 11.1554 27.0452 11.128 27.0191C11.1007 26.993 11.0684 26.9726 11.0331 26.9591C10.9978 26.9456 10.9601 26.9393 10.9224 26.9405C10.6828 26.9405 10.3573 26.9405 10.19 26.9405C8.60771 26.9405 7.8437 26.1946 7.82561 24.5942C7.82561 23.5228 7.82561 18.0029 7.82561 16.7145C7.82777 16.6765 7.83774 16.6395 7.85489 16.6056C7.87205 16.5717 7.89602 16.5417 7.92531 16.5175C7.95459 16.4933 7.98856 16.4754 8.02509 16.465C8.06161 16.4545 8.0999 16.4517 8.13755 16.4568Z" fill="white"/><path d="M6.88373 5.59777C6.42823 5.59867 5.98272 5.46436 5.60361 5.21185C5.22451 4.95935 4.92887 4.60002 4.75415 4.17936C4.57943 3.75871 4.53348 3.29567 4.62212 2.84888C4.71076 2.40209 4.93001 1.99166 5.2521 1.66958C5.57418 1.34749 5.98461 1.12824 6.4314 1.0396C6.87819 0.950958 7.34123 0.996908 7.76188 1.17163C8.18254 1.34636 8.54187 1.64199 8.79437 2.02109C9.04688 2.4002 9.18119 2.84571 9.18029 3.30121C9.1791 3.90993 8.93675 4.49337 8.50632 4.9238C8.07589 5.35423 7.49245 5.59658 6.88373 5.59777Z" fill="white"/><path d="M27.5764 25.4488C27.5764 23.2924 27.6035 20.1775 27.5764 17.9849V17.9171C27.2961 15.0645 24.769 13.0301 22.061 12.569C21.6807 12.4981 21.2951 12.4588 20.9082 12.4515C18.7473 12.4153 16.4281 13.1386 14.9589 14.748C14.2857 15.4701 13.8053 16.3501 13.5619 17.3068C13.5523 17.3481 13.5523 17.3911 13.5617 17.4325C13.5711 17.4738 13.5898 17.5125 13.6164 17.5456C13.6429 17.5786 13.6767 17.6053 13.715 17.6234C13.7533 17.6416 13.7953 17.6508 13.8377 17.6504L17.7753 17.6188C17.8205 17.6175 17.8649 17.6059 17.9049 17.5847C17.9449 17.5635 17.9794 17.5334 18.0059 17.4967C18.2861 17.1402 18.6505 16.8589 19.0664 16.6782C19.4822 16.4975 19.9365 16.423 20.3883 16.4614C21.8214 16.4614 22.8522 17.3113 23.0692 18.4867C23.0954 18.6363 23.1135 18.7873 23.1234 18.9388C23.1234 19.1558 23.1234 19.9831 23.1234 19.9831C22.529 19.8315 21.9248 19.7212 21.3151 19.6531C19.8735 19.4966 18.415 19.6586 17.0429 20.1278C15.9932 20.5302 15.0944 21.2487 14.4708 22.1841C13.8472 23.1195 13.5296 24.2256 13.5619 25.3493C13.5222 26.5903 13.9244 27.8051 14.6969 28.7771C15.4693 29.7491 16.5619 30.4153 17.7798 30.6567C18.8035 30.8877 19.8498 31.0029 20.8992 31.0003C23.0245 31.0102 25.1339 30.6334 27.1243 29.8882C27.2899 29.8336 27.4434 29.7477 27.5764 29.635C27.5764 29.635 27.5764 26.7101 27.5764 25.4488ZM23.0963 26.6694C23.0963 27.2028 22.4679 27.4153 22.0384 27.5193C21.6591 27.6082 21.2707 27.6522 20.8811 27.6504C20.4565 27.6787 20.0306 27.6226 19.6278 27.4852C19.2251 27.3479 18.8536 27.1321 18.5348 26.8502C18.2923 26.5514 18.1248 26.199 18.0461 25.8223C17.9675 25.4456 17.98 25.0556 18.0827 24.6848C18.3359 23.4641 19.2717 23.0211 20.4245 22.9352C21.1249 22.8911 21.8276 22.9723 22.4995 23.1748C22.7844 23.2607 23.0827 23.4235 23.1189 23.749C23.1551 24.0745 23.1053 26.484 23.1053 26.6694H23.0963Z" fill="white"/><path d="M56.4453 30.6747V14.2461C56.4451 14.2022 56.4553 14.1589 56.4749 14.1196C56.4945 14.0804 56.5231 14.0463 56.5583 14.0201C57.0104 13.681 58.9679 12.474 62.7202 12.4197C63.9383 12.398 65.1515 12.5798 66.3097 12.9577C67.5407 13.3003 68.6216 14.0451 69.3802 15.0733C70.1389 16.1015 70.5317 17.354 70.4959 18.6313C70.5231 21.1403 70.4959 29.0788 70.4959 30.6656C70.4959 30.74 70.4664 30.8113 70.4139 30.8638C70.3613 30.9164 70.29 30.9459 70.2157 30.9459H66.3504C66.276 30.9459 66.2047 30.9164 66.1522 30.8638C66.0996 30.8113 66.0701 30.74 66.0701 30.6656V19.4224C66.0701 15.955 62.5167 16.4929 62.5167 16.4929C61.3097 16.6964 60.9073 17.049 60.9073 18.5499V30.6747C60.9073 30.749 60.8778 30.8203 60.8252 30.8729C60.7727 30.9254 60.7014 30.955 60.6271 30.955H56.7256C56.6513 30.955 56.58 30.9254 56.5274 30.8729C56.4748 30.8203 56.4453 30.749 56.4453 30.6747Z" fill="white"/><path d="M78.2104 30.973C76.4971 30.973 73.2104 30.2994 72.8307 26.0002C72.781 25.4125 72.8307 9.72529 72.8307 7.42873C72.8307 7.35439 72.8602 7.2831 72.9128 7.23053C72.9654 7.17797 73.0366 7.14844 73.111 7.14844H77.035C77.1094 7.14844 77.1807 7.17797 77.2332 7.23053C77.2858 7.2831 77.3153 7.35439 77.3153 7.42873V12.1304C77.3153 12.1672 77.3226 12.2036 77.3367 12.2376C77.3507 12.2716 77.3714 12.3025 77.3974 12.3285C77.4234 12.3546 77.4543 12.3752 77.4884 12.3893C77.5224 12.4034 77.5588 12.4106 77.5956 12.4106H80.4075C80.4819 12.4106 80.5532 12.4402 80.6057 12.4927C80.6583 12.5453 80.6878 12.6166 80.6878 12.6909V16.1855C80.6884 16.2223 80.6818 16.2589 80.6682 16.2931C80.6547 16.3274 80.6346 16.3586 80.6089 16.385C80.5833 16.4115 80.5528 16.4326 80.519 16.4473C80.4852 16.4619 80.4489 16.4697 80.4121 16.4703H77.5775C77.504 16.4703 77.4333 16.4992 77.3809 16.5508C77.3285 16.6024 77.2984 16.6725 77.2972 16.7461C77.2972 18.0436 77.2972 23.5589 77.2972 24.6304C77.2972 26.2307 78.0839 26.9766 79.6616 26.9766C79.8244 26.9766 80.1544 26.9766 80.394 26.9766C80.4315 26.9754 80.469 26.9818 80.504 26.9953C80.5391 27.0089 80.5711 27.0293 80.598 27.0555C80.625 27.0816 80.6465 27.1129 80.6612 27.1475C80.6758 27.1822 80.6833 27.2194 80.6833 27.2569V30.4215C80.6842 30.4823 80.6647 30.5417 80.6278 30.5901C80.5909 30.6385 80.5388 30.673 80.4799 30.6882C79.7395 30.8839 78.9762 30.9797 78.2104 30.973Z" fill="white"/><path d="M35.3003 30.973C33.5869 30.973 30.3003 30.2994 29.9205 26.0002C29.8708 25.4125 29.9205 9.72529 29.9205 7.42873C29.9205 7.35439 29.9501 7.2831 30.0026 7.23053C30.0552 7.17797 30.1265 7.14844 30.2008 7.14844H34.1204C34.1951 7.14843 34.2669 7.17781 34.3202 7.23025C34.3735 7.28269 34.404 7.35398 34.4052 7.42873C34.4052 9.58967 34.3735 23.5092 34.4052 24.6349C34.4052 26.2352 35.1918 26.9812 36.7695 26.9812C36.9368 26.9812 37.2623 26.9812 37.5064 26.9812C37.544 26.98 37.5814 26.9863 37.6165 26.9999C37.6515 27.0134 37.6835 27.0338 37.7105 27.06C37.7375 27.0861 37.7589 27.1175 37.7736 27.1521C37.7882 27.1867 37.7958 27.2239 37.7958 27.2615V30.426C37.7967 30.4868 37.7771 30.5462 37.7402 30.5946C37.7033 30.643 37.6512 30.6775 37.5923 30.6927C36.8444 30.8889 36.0734 30.9832 35.3003 30.973Z" fill="white"/><path d="M46.768 30.9369C46.3817 30.9355 45.9961 30.9022 45.6152 30.8374C42.9028 30.3853 40.3802 28.3374 40.1179 25.4803C40.0275 24.4586 40.0637 19.9694 40.0773 18.7624C40.1089 15.8917 41.5646 13.8709 44.2997 12.9215C45.1656 12.5889 46.0846 12.4158 47.0122 12.4106C47.9508 12.417 48.8827 12.5696 49.7744 12.8627C52.2563 13.6493 54.1324 15.8012 54.1324 18.5182V23.3419C54.1324 23.4163 54.1029 23.4876 54.0503 23.5401C53.9978 23.5927 53.9265 23.6222 53.8521 23.6222H44.8105C44.7739 23.6216 44.7376 23.6283 44.7036 23.6419C44.6696 23.6555 44.6387 23.6757 44.6126 23.7014C44.5865 23.727 44.5658 23.7576 44.5517 23.7914C44.5375 23.8252 44.5302 23.8614 44.5302 23.898C44.523 24.2429 44.5457 24.5878 44.5981 24.9287C44.8151 26.0951 45.8413 26.9224 47.2698 26.945C47.72 26.9845 48.1729 26.9109 48.5874 26.7309C49.0019 26.5509 49.3648 26.2702 49.6433 25.9143C49.6692 25.8781 49.7031 25.8484 49.7422 25.8272C49.7814 25.8061 49.8248 25.7941 49.8693 25.7922L53.7934 25.7606C53.8356 25.7594 53.8775 25.768 53.9158 25.7856C53.9542 25.8033 53.988 25.8295 54.0147 25.8622C54.0413 25.895 54.0601 25.9334 54.0695 25.9746C54.079 26.0157 54.0788 26.0585 54.0691 26.0996C53.8251 27.0547 53.3447 27.9331 52.6722 28.6539C51.2255 30.2587 48.9154 30.973 46.768 30.9369ZM47.1116 16.4161C46.7756 16.4127 46.4423 16.477 46.1316 16.6052C45.821 16.7333 45.5393 16.9227 45.3033 17.162C44.5167 17.917 44.4941 19.0472 44.5257 19.6801C44.5281 19.7528 44.5586 19.8218 44.6109 19.8725C44.6633 19.9231 44.7332 19.9514 44.806 19.9513H49.4353C49.5089 19.9513 49.5795 19.9224 49.6319 19.8708C49.6844 19.8193 49.7144 19.7491 49.7156 19.6756C49.7156 19.0381 49.6387 17.8672 48.9019 17.162C48.6717 16.92 48.3937 16.7286 48.0854 16.6002C47.7772 16.4718 47.4455 16.409 47.1116 16.4161Z" fill="white"/><path d="M106.069 30.9368C105.682 30.9307 105.297 30.8929 104.916 30.8237C102.204 30.3717 99.6855 28.3237 99.4187 25.4666C99.3283 24.4449 99.3645 19.9557 99.378 18.7487C99.4097 15.878 100.87 13.8572 103.6 12.9078C104.467 12.576 105.385 12.403 106.313 12.397C107.252 12.4034 108.183 12.5559 109.075 12.8491C111.557 13.6357 113.433 15.7876 113.433 18.5046V23.3418C113.433 23.4162 113.404 23.4875 113.351 23.54C113.299 23.5926 113.227 23.6221 113.153 23.6221H104.111C104.075 23.6215 104.038 23.6282 104.004 23.6418C103.97 23.6554 103.939 23.6756 103.913 23.7013C103.887 23.7269 103.867 23.7575 103.852 23.7913C103.838 23.825 103.831 23.8613 103.831 23.8979C103.824 24.2428 103.846 24.5876 103.899 24.9286C104.116 26.095 105.142 26.9223 106.571 26.9449C107.022 26.9852 107.475 26.9119 107.891 26.7319C108.306 26.5519 108.67 26.2707 108.949 25.9142C108.975 25.878 109.008 25.8483 109.048 25.8271C109.087 25.806 109.13 25.794 109.175 25.7921L113.099 25.7604C113.141 25.7593 113.183 25.7679 113.221 25.7855C113.26 25.8031 113.293 25.8293 113.32 25.8621C113.347 25.8949 113.365 25.9333 113.375 25.9745C113.384 26.0156 113.384 26.0584 113.374 26.0995C113.13 27.0546 112.65 27.933 111.977 28.6538C110.526 30.2586 108.216 30.9729 106.069 30.9368ZM106.412 16.416C106.076 16.4126 105.743 16.4769 105.432 16.6051C105.122 16.7332 104.84 16.9226 104.604 17.1619C103.817 17.9169 103.795 19.0471 103.827 19.68C103.829 19.7527 103.859 19.8217 103.912 19.8724C103.964 19.923 104.034 19.9513 104.107 19.9512H108.736C108.81 19.9512 108.88 19.9223 108.933 19.8707C108.985 19.8191 109.015 19.749 109.016 19.6755C109.016 19.038 108.94 17.8671 108.203 17.1619C107.973 16.9199 107.694 16.7285 107.386 16.6001C107.078 16.4716 106.746 16.4089 106.412 16.416Z" fill="white"/><path d="M126.797 14.0066C125.306 13.4134 124.023 12.3907 123.113 11.0681C123.074 11.01 123.017 10.9668 122.951 10.9455C122.885 10.9241 122.813 10.926 122.748 10.9507C122.683 10.9754 122.628 11.0215 122.592 11.0814C122.557 11.1413 122.543 11.2116 122.552 11.2806V12.3927H120.509C120.435 12.3927 120.363 12.3632 120.311 12.3106C120.258 12.258 120.229 12.1867 120.229 12.1124V7.42433C120.229 7.34999 120.199 7.2787 120.147 7.22614C120.094 7.17357 120.023 7.14404 119.948 7.14404H116.029C115.955 7.14404 115.883 7.17357 115.831 7.22614C115.778 7.2787 115.749 7.34999 115.749 7.42433C115.749 9.71185 115.699 25.4035 115.749 25.9958C116.128 30.286 119.411 30.9686 121.128 30.9686C121.891 30.9703 122.651 30.873 123.389 30.6793C123.448 30.6642 123.501 30.6299 123.538 30.5816C123.576 30.5333 123.597 30.4738 123.597 30.4126V27.2209C123.597 27.1829 123.589 27.1453 123.574 27.1104C123.559 27.0755 123.537 27.044 123.51 27.0177C123.482 26.9915 123.45 26.9712 123.414 26.9579C123.379 26.9447 123.341 26.9388 123.303 26.9406C123.063 26.9406 122.738 26.9406 122.571 26.9406C120.988 26.9406 120.224 26.1947 120.206 24.5943C120.206 23.5229 120.206 18.003 120.206 16.71C120.206 16.6734 120.213 16.6372 120.228 16.6035C120.242 16.5697 120.262 16.5391 120.289 16.5134C120.315 16.4878 120.346 16.4675 120.38 16.454C120.414 16.4404 120.45 16.4337 120.486 16.4343H122.543V17.2842C122.537 17.3513 122.553 17.4186 122.588 17.4761C122.623 17.5335 122.676 17.5781 122.739 17.603C122.801 17.628 122.87 17.632 122.935 17.6144C123 17.5969 123.058 17.5587 123.099 17.5057C124.019 16.2099 125.301 15.2144 126.784 14.644C126.842 14.6144 126.891 14.5694 126.926 14.514C126.961 14.4586 126.98 14.3948 126.982 14.3294C126.983 14.264 126.967 14.1994 126.934 14.1426C126.902 14.0857 126.854 14.0387 126.797 14.0066Z" fill="white"/><path d="M82.9884 30.7152V14.2867C82.9882 14.2428 82.9984 14.1995 83.018 14.1602C83.0376 14.1209 83.0662 14.0868 83.1014 14.0606C83.5535 13.7216 85.511 12.5145 89.2633 12.4603C90.4814 12.4383 91.6946 12.6201 92.8528 12.9982C94.0844 13.3416 95.1654 14.088 95.9227 15.1182C96.68 16.1485 97.0699 17.4029 97.03 18.6809C97.0616 21.1899 97.03 29.1284 97.03 30.7152C97.03 30.7896 97.0005 30.8609 96.9479 30.9134C96.8953 30.966 96.824 30.9955 96.7497 30.9955H92.8889C92.8146 30.9955 92.7433 30.966 92.6908 30.9134C92.6382 30.8609 92.6087 30.7896 92.6087 30.7152V19.463C92.6087 15.9955 89.0553 16.5335 89.0553 16.5335C87.8437 16.7369 87.4459 17.0896 87.4459 18.5905V30.7152C87.4459 30.7521 87.4387 30.7885 87.4246 30.8225C87.4105 30.8565 87.3898 30.8874 87.3638 30.9134C87.3378 30.9395 87.3069 30.9601 87.2729 30.9742C87.2389 30.9883 87.2024 30.9955 87.1656 30.9955H83.2642C83.1906 30.9943 83.1205 30.9643 83.0689 30.9119C83.0173 30.8594 82.9884 30.7888 82.9884 30.7152Z" fill="white"/>
+        </svg>
+            <div style={{ color:"#a0bdd4", fontSize:11, fontFamily:B.sans, marginTop:4 }}>Vietnam's total HR solutions company · 6 SEA offices · 1,500+ clients</div>
+          </div>
+          <div style={{ display:"flex", gap:16 }}>
+            {["home","insights"].map(v=>(
+              <span key={v} onClick={()=>navigate(v)} style={{ color:"#a0bdd4", fontSize:12, fontFamily:B.sans, cursor:"pointer", textTransform:"capitalize" }}
+                onMouseEnter={e=>e.target.style.color=B.white} onMouseLeave={e=>e.target.style.color="#a0bdd4"}>{v}</span>
+            ))}
+          </div>
+          <div style={{ color:"#6a85a0", fontSize:10, fontFamily:B.sans }}>DSquare × Talentnet · Website Strategy Prototype 2026</div>
+        </footer>
+      </div>
+    </>
+  );
+}
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
